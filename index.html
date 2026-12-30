@@ -459,6 +459,65 @@
           </div>
         </div>
 
+        <!-- Calculator Combustibil (pliabil, salvat în localStorage) -->
+        <div class="card checklist-accordion" id="fuelAccordion">
+          <button type="button" class="accordion-trigger" id="fuelToggleBtn" aria-expanded="false">
+            <div class="accordion-left">
+              <span class="accordion-title">⛽ Calculator combustibil</span>
+              <span class="accordion-sub" id="fuelSummarySub">780 km · ~50.7 L · Apasă pentru detalii</span>
+            </div>
+            <span class="accordion-chevron" aria-hidden="true">▾</span>
+          </button>
+
+          <div class="accordion-body" id="fuelBody" style="display:none;">
+            <div class="chips-scroll" id="fuelPresets" style="margin-top:12px;">
+              <button type="button" class="chip" data-km="318">Dus (318 km)</button>
+              <button type="button" class="chip" data-km="650">Dus–Întors (650 km)</button>
+              <button type="button" class="chip active" data-km="780">Total + plimbări (780 km)</button>
+            </div>
+
+            <div class="fuel-grid">
+              <div class="conv-field">
+                <label for="fuelDistance">Distanță (km)</label>
+                <input type="number" inputmode="decimal" id="fuelDistance" class="input-field" placeholder="780" />
+              </div>
+              <div class="conv-field">
+                <label for="fuelConsumption">Consum (L / 100 km)</label>
+                <input type="number" step="0.1" inputmode="decimal" id="fuelConsumption" class="input-field" placeholder="6.5" />
+              </div>
+            </div>
+
+            <div class="fuel-price-row">
+              <div class="conv-field" style="flex:1;">
+                <label for="fuelPrice" id="fuelPriceLabel">Preț carburant (RON / L)</label>
+                <input type="number" step="0.01" inputmode="decimal" id="fuelPrice" class="input-field" placeholder="7.50" />
+              </div>
+              <div class="segmented fuel-curr-seg" id="fuelCurrencyControl">
+                <button type="button" class="seg-btn active" data-fcurr="RON">RON</button>
+                <button type="button" class="seg-btn" data-fcurr="MDL">MDL</button>
+              </div>
+            </div>
+
+            <div class="fuel-results">
+              <div class="fuel-stat">
+                <span class="fuel-stat-lbl">Necesar</span>
+                <strong class="fuel-stat-val" id="fuelResLiters">50.7 L</strong>
+              </div>
+              <div class="fuel-stat">
+                <span class="fuel-stat-lbl">Cost RON</span>
+                <strong class="fuel-stat-val" id="fuelResRon">380 RON</strong>
+              </div>
+              <div class="fuel-stat">
+                <span class="fuel-stat-lbl">Cost MDL</span>
+                <strong class="fuel-stat-val" id="fuelResMdl">1502 MDL</strong>
+              </div>
+            </div>
+            <p class="muted-text" id="fuelPer100" style="margin:8px 0 0; text-align:center;">
+              ~48.8 RON / 100 km (folosește cursul RON↔MDL de mai sus)
+            </p>
+          </div>
+        </div>
+
         <!-- Contacte (doar 112 și Cazare) -->
         <div class="section-head">
           <h2 class="section-title">📞 Contacte</h2>

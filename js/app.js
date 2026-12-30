@@ -30,7 +30,11 @@
     notes: '',
     exchangeRate: 3.95,
     convInverted: false,
-    lastConvInput: '100'
+    lastConvInput: '100',
+    fuelDistance: '780',
+    fuelConsumption: '6.5',
+    fuelPrice: '7.50',
+    fuelCurrency: 'RON'
   };
 
   /* ------------------------------------------------------------------------
@@ -1136,6 +1140,7 @@
         state.exchangeRate = r;
         convRight.value = convertLeftToRight(parseFloat(convLeft.value), r);
         saveState();
+        updateFuelCalculator();
       }
     });
 
@@ -1151,6 +1156,146 @@
         showToast(state.convInverted ? '💱 Inversat: MDL → RON' : '💱 Normal: RON → MDL');
       });
     }
+  }
+
+  /* ------------------------------------------------------------------------
+     9b. Offline Fuel Calculator (litri + cost în RON & MDL)
+     ------------------------------------------------------------------------ */
+  var fuelAccordion = document.getElementById('fuelAccordion');
+  var fuelToggleBtn = document.getElementById('fuelToggleBtn');
+  var fuelBody = document.getElementById('fuelBody');
+  var fuelSummarySub = document.getElementById('fuelSummarySub');
+  var fuelDistanceEl = document.getElementById('fuelDistance');
+  var fuelConsumptionEl = document.getElementById('fuelConsumption');
+  var fuelPriceEl = document.getElementById('fuelPrice');
+  var fuelPriceLabel = document.getElementById('fuelPriceLabel');
+  var fuelResLiters = document.getElementById('fuelResLiters');
+  var fuelResRon = document.getElementById('fuelResRon');
+  var fuelResMdl = document.getElementById('fuelResMdl');
+  var fuelPer100 = document.getElementById('fuelPer100');
+  var isFuelOpen = false;
+
+  function setFuelOpen(open) {
+    isFuelOpen = !!open;
+    if (fuelAccordion) fuelAccordion.classList.toggle('is-open', isFuelOpen);
+    if (fuelToggleBtn) fuelToggleBtn.setAttribute('aria-expanded', isFuelOpen ? 'true' : 'false');
+    if (fuelBody) fuelBody.style.display = isFuelOpen ? 'block' : 'none';
+    updateFuelCalculator();
+  }
+
+  if (fuelToggleBtn) {
+    fuelToggleBtn.addEventListener('click', function () {
+      setFuelOpen(!isFuelOpen);
+    });
+  }
+
+  function syncFuelInputs() {
+    if (!fuelDistanceEl || !fuelConsumptionEl || !fuelPriceEl) return;
+    fuelDistanceEl.value = state.fuelDistance !== undefined ? state.fuelDistance : '780';
+    fuelConsumptionEl.value = state.fuelConsumption !== undefined ? state.fuelConsumption : '6.5';
+    fuelPriceEl.value = state.fuelPrice !== undefined ? state.fuelPrice : '7.50';
+    updateFuelCalculator();
+  }
+
+  function updateFuelCalculator() {
+    if (!fuelDistanceEl || !fuelConsumptionEl || !fuelPriceEl) return;
+    var dist = parseFloat(fuelDistanceEl.value);
+    var cons = parseFloat(fuelConsumptionEl.value);
+    var price = parseFloat(fuelPriceEl.value);
+    var rate = parseFloat(state.exchangeRate) || 3.95;
+    var curr = state.fuelCurrency === 'MDL' ? 'MDL' : 'RON';
+
+    if (fuelPriceLabel) {
+      fuelPriceLabel.textContent = 'Preț carburant (' + curr + ' / L)';
+    }
+
+    document.querySelectorAll('#fuelCurrencyControl .seg-btn').forEach(function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-fcurr') === curr);
+    });
+
+    document.querySelectorAll('#fuelPresets .chip').forEach(function (chip) {
+      chip.classList.toggle('active', chip.getAttribute('data-km') === String(fuelDistanceEl.value).trim());
+    });
+
+    if (isNaN(dist) || isNaN(cons) || isNaN(price) || dist < 0 || cons < 0 || price < 0) {
+      if (fuelResLiters) fuelResLiters.textContent = '—';
+      if (fuelResRon) fuelResRon.textContent = '—';
+      if (fuelResMdl) fuelResMdl.textContent = '—';
+      if (fuelPer100) fuelPer100.textContent = 'Introdu distanța, consumul și prețul pe litru.';
+      if (fuelSummarySub) fuelSummarySub.textContent = 'Apasă pentru a calcula costul drumului';
+      return;
+    }
+
+    var liters = (dist * cons) / 100;
+    var costRon = curr === 'RON' ? liters * price : (liters * price) / rate;
+    var costMdl = curr === 'MDL' ? liters * price : (liters * price) * rate;
+    var per100Ron = curr === 'RON' ? cons * price : (cons * price) / rate;
+    var per100Mdl = curr === 'MDL' ? cons * price : (cons * price) * rate;
+
+    var litersText = liters.toFixed(1) + ' L';
+    var ronText = Math.round(costRon) + ' RON';
+    var mdlText = Math.round(costMdl) + ' MDL';
+
+    if (fuelResLiters) fuelResLiters.textContent = litersText;
+    if (fuelResRon) fuelResRon.textContent = ronText;
+    if (fuelResMdl) fuelResMdl.textContent = mdlText;
+    if (fuelPer100) {
+      fuelPer100.textContent = '~' + per100Ron.toFixed(1) + ' RON (~' + Math.round(per100Mdl) + ' MDL) / 100 km';
+    }
+    if (fuelSummarySub) {
+      fuelSummarySub.textContent = Math.round(dist) + ' km · ~' + litersText + ' · ' + ronText + ' (' + mdlText + ')';
+    }
+  }
+
+  function initFuelCalculator() {
+    if (!fuelDistanceEl || !fuelConsumptionEl || !fuelPriceEl) return;
+    syncFuelInputs();
+
+    fuelDistanceEl.addEventListener('input', function () {
+      state.fuelDistance = fuelDistanceEl.value;
+      saveState();
+      updateFuelCalculator();
+    });
+
+    fuelConsumptionEl.addEventListener('input', function () {
+      state.fuelConsumption = fuelConsumptionEl.value;
+      saveState();
+      updateFuelCalculator();
+    });
+
+    fuelPriceEl.addEventListener('input', function () {
+      state.fuelPrice = fuelPriceEl.value;
+      saveState();
+      updateFuelCalculator();
+    });
+
+    document.querySelectorAll('#fuelPresets .chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var km = chip.getAttribute('data-km');
+        fuelDistanceEl.value = km;
+        state.fuelDistance = km;
+        saveState();
+        updateFuelCalculator();
+      });
+    });
+
+    document.querySelectorAll('#fuelCurrencyControl .seg-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var nextCurr = btn.getAttribute('data-fcurr');
+        if (nextCurr === state.fuelCurrency) return;
+        var rate = parseFloat(state.exchangeRate) || 3.95;
+        var curPrice = parseFloat(fuelPriceEl.value);
+        if (!isNaN(curPrice) && curPrice > 0) {
+          var converted = nextCurr === 'MDL' ? curPrice * rate : curPrice / rate;
+          fuelPriceEl.value = converted.toFixed(2);
+          state.fuelPrice = fuelPriceEl.value;
+        }
+        state.fuelCurrency = nextCurr;
+        saveState();
+        updateFuelCalculator();
+        showToast('Preț carburant în ' + nextCurr + ' / L');
+      });
+    });
   }
 
   /* ------------------------------------------------------------------------
@@ -1240,6 +1385,7 @@
       });
       if (tripNotesEl) tripNotesEl.value = '';
       setChecklistOpen(false);
+      setFuelOpen(false);
       applyPreferences();
       renderDay2Variant();
       renderDirectionView();
@@ -1248,6 +1394,7 @@
       renderRestaurants();
       renderChecklist();
       syncConverterInputs();
+      syncFuelInputs();
       setActiveTab('plan');
       showToast('Toate datele au fost resetate');
     });
@@ -1340,6 +1487,7 @@
   renderRestaurants();
   renderChecklist();
   initConverter();
+  initFuelCalculator();
   initPwa();
   setActiveTab(state.activeTab, true);
 })();
