@@ -198,6 +198,152 @@ window.GUIDE_DATA = {
     wazeChisinauUrl: 'https://waze.com/ul?ll=47.0104529,28.8638102&navigate=yes'
   },
 
+  itinerary: {
+    '1': {
+      dayNum: 'Ziua 1',
+      shortDate: '4 ian.',
+      shortLabel: 'Drum & Sosire',
+      fullTitle: 'Luni, 4 ianuarie — Drum & Relaxare',
+      badge: 'Ziua 1 · Sosire',
+      badgeClass: 'tag-green',
+      steps: [
+        {
+          time: '05:30 – 06:30',
+          title: 'Plecare din Chișinău',
+          pill: { text: 'Sculeni / Albița', type: 'md' },
+          note: 'Verifică camerele live din vamă înainte de plecare; ruta optimă prin Sculeni are 318 km.',
+          kind: 'start'
+        },
+        {
+          time: 'Prânz (~12:30)',
+          title: 'Check-in La Căsuțe-n Bucovina',
+          pill: { text: 'Gemenea, Str. Bahnă 13A', type: 'ro' },
+          note: 'Sună gazda cu 1–2 ore înainte pentru confirmare și starea accesului pe ultimul sector.',
+          kind: 'normal'
+        },
+        {
+          time: 'După-amiază',
+          title: 'Codrul Secular Slătioara',
+          pill: { text: '7,5 km · ~13 min', type: 'opt' },
+          note: 'Plimbare scurtă de dezmorțire în pădurea UNESCO sau relaxare direct la căsuță.',
+          kind: 'end'
+        }
+      ],
+      cta: { text: 'Vezi traseul dus & vămi live', icon: 'road', tab: 'drum', dir: 'dus' }
+    },
+    '2': {
+      dayNum: 'Ziua 2',
+      shortDate: '5 ian.',
+      shortLabel: 'Bucovina',
+      fullTitle: 'Marți, 5 ianuarie — Zi plină în Bucovina',
+      badge: 'Ziua 2 · Explorare',
+      badgeClass: 'tag-amber',
+      variants: {
+        A: {
+          subtitle: 'Nord-Est · Gura Humorului & Pârtie',
+          steps: [
+            {
+              time: 'Dimineața',
+              title: 'Mănăstirea Voroneț',
+              pill: { text: '25,8 km · 09:00–20:00', type: 'ro' },
+              note: 'Celebrul albastru de Voroneț — drum asfaltat și ușor din Gemenea.',
+              kind: 'start'
+            },
+            {
+              time: 'Prânz',
+              title: 'La Ceaune sau Casa Humor',
+              pill: { text: 'Mâncare tradițională', type: 'warn' },
+              note: 'Ciorbă rădăuțeană, tochitură la ceaun și papanași calzi, exact în zonă.',
+              kind: 'normal'
+            },
+            {
+              time: 'După-amiază',
+              title: 'Telescaun Pârtia Șoimul & Parcul Ariniș',
+              pill: { text: '26,6 km · 11:00–19:00', type: 'border' },
+              note: 'Urcare panoramică cu telescaunul (superb pentru poze în doi!), săniuș și plimbare.',
+              kind: 'normal'
+            },
+            {
+              time: 'Opțional',
+              title: 'Mănăstirea Humorului',
+              pill: { text: '29,2 km · UNESCO', type: 'opt' },
+              note: 'La 5 km după Gura Humorului — mai liniștită, cu turn de belvedere.',
+              kind: 'optional'
+            }
+          ],
+          cta: { text: 'Deschide locațiile din zonă', icon: 'pin', tab: 'locatii', filter: 'nearby' }
+        },
+        B: {
+          subtitle: 'Nord-Vest · Romantic & Trenul Luminilor',
+          steps: [
+            {
+              time: 'Dimineața',
+              title: 'Muzeul Oului Vama',
+              pill: { text: '21 km · până la 15:30', type: 'ro' },
+              note: 'Peste 11.000 de ouă încondeiate din toată lumea — perfect dacă e frig afară.',
+              kind: 'start'
+            },
+            {
+              time: 'Prânz',
+              title: 'Mănăstirea Moldovița',
+              pill: { text: '35,7 km · 07:00–19:00', type: 'ro' },
+              note: 'Bijuterie UNESCO din 1532, chiar pe drumul spre gara Mocăniței.',
+              kind: 'normal'
+            },
+            {
+              time: 'Ora 16:00',
+              title: 'Mocănița Huțulca – Trenul Luminilor',
+              pill: { text: '40,4 km · Bilete din timp', type: 'warn' },
+              note: 'Tren iluminat festiv printre munți (25 dec. – 10 ian.), super romantic în doi!',
+              kind: 'end'
+            }
+          ],
+          cta: { text: 'Vezi detalii & bilete Mocănița', icon: 'train', tab: 'locatii', filter: 'nearby' }
+        }
+      },
+      warning: 'Cetatea de Scaun a Sucevei (60,9 km) este ÎNCHISĂ pe 6–7 ianuarie 2027! Dacă vreți s-o vizitați, mergeți doar pe 5 ianuarie.'
+    },
+    '3': {
+      dayNum: 'Ziua 3',
+      shortDate: '6 ian.',
+      shortLabel: 'Spre casă',
+      fullTitle: 'Miercuri, 6 ianuarie — Check-out & Spre casă',
+      badge: 'Ziua 3 · Boboteaza',
+      badgeClass: 'tag-blue',
+      steps: [
+        {
+          time: 'Dimineața',
+          title: 'Check-out & Salina Cacica',
+          pill: { text: '41,9 km · 09:00–17:00', type: 'ro' },
+          note: 'Deschisă inclusiv pe 6 ian. (sau Mănăstirea Voroneț dacă n-ați ajuns pe 5 ian.).',
+          kind: 'start'
+        },
+        {
+          time: 'Prânz (Opțional)',
+          title: 'Castelul Sturdza (Miclăușeni)',
+          pill: { text: 'Ocol ~15 min', type: 'opt' },
+          note: 'La jumătatea drumului — plimbare prin parc și cafea/prânz la restaurant.',
+          kind: 'optional'
+        },
+        {
+          time: 'După-amiază',
+          title: 'Palas Mall & Palatul Culturii (Iași)',
+          pill: { text: '0 ocol spre vamă', type: 'border' },
+          note: 'Parcare subterană încălzită, masă caldă și plimbare printre luminițele de iarnă.',
+          kind: 'normal'
+        },
+        {
+          time: 'Seara',
+          title: 'Vama Sculeni RO → Chișinău',
+          pill: { text: '~150 km + vamă', type: 'md' },
+          note: 'Verifică camerele live din Iași (în MD e Ajunul Crăciunului pe stil vechi!).',
+          kind: 'end'
+        }
+      ],
+      cta: { text: 'Vezi traseul complet spre casă', icon: 'home', tab: 'drum', dir: 'intors' }
+    }
+  },
+
   places: [
     {
       id: 'slatioara',

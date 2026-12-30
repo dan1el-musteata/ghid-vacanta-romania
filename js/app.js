@@ -17,6 +17,7 @@
     activeTab: 'plan',
     tripDirection: 'dus',
     selectedBorder: 'sculeni',
+    activeDay: '1',
     day2Variant: 'A',
     placesFilter: 'all',
     foodTab: 'recommended',
@@ -285,46 +286,113 @@
     if (cazareWazeBtn) cazareWazeBtn.href = acc.wazeUrl;
   }
 
-  function renderDay2Variant() {
-    var isA = state.day2Variant !== 'B';
-    document.querySelectorAll('#day2VariantControl .seg-btn').forEach(function (btn) {
-      btn.classList.toggle('active', btn.getAttribute('data-variant') === (isA ? 'A' : 'B'));
-    });
+  function buildPlanTimelineHtml(steps) {
+    return '<ol class="route-timeline">' + steps.map(function (step) {
+      var kindCls = step.kind ? ' is-' + step.kind : '';
+      var pillHtml = step.pill
+        ? '<span class="road-shield road-' + (step.pill.type || 'ro') + '">' + step.pill.text + '</span>'
+        : '';
 
-    var container = document.getElementById('day2VariantBody');
-    if (!container) return;
-
-    if (isA) {
-      container.innerHTML =
-        '<strong>Nord-Est · Gura Humorului &amp; Pârtie:</strong>' +
-        '<ul class="bullet-list" style="margin-top:6px;">' +
-        '<li><strong>Dimineața:</strong> Mănăstirea Voroneț (25,8 km)</li>' +
-        '<li><strong>Prânz:</strong> La Ceaune sau Casa Humor</li>' +
-        '<li><strong>După-amiaza:</strong> Telescaun – Pârtia Șoimul &amp; Parcul Ariniș (26,6 km) → Mănăstirea Humorului (29,2 km)</li>' +
-        '</ul>' +
-        '<button type="button" class="btn btn-soft btn-sm btn-full" style="margin-top:10px;" data-jump-tab="locatii" data-jump-filter="nearby">' +
-        ico('pin', 'ico-sm') + ' Deschide locațiile din zonă</button>';
-    } else {
-      container.innerHTML =
-        '<strong>Nord-Vest · Romantic &amp; Trenul Luminilor:</strong>' +
-        '<ul class="bullet-list" style="margin-top:6px;">' +
-        '<li><strong>Dimineața:</strong> Muzeul Oului Vama (21 km, deschis până la 15:30)</li>' +
-        '<li><strong>Prânz:</strong> Mănăstirea Moldovița (35,7 km)</li>' +
-        '<li><strong>Ora 16:00:</strong> <strong>Mocănița Huțulca – Trenul Luminilor</strong> (40,4 km, tren iluminat festiv!)</li>' +
-        '</ul>' +
-        '<button type="button" class="btn btn-soft btn-sm btn-full" style="margin-top:10px;" data-jump-tab="locatii" data-jump-filter="nearby">' +
-        ico('train', 'ico-sm') + ' Vezi detalii &amp; bilete Mocănița</button>';
-    }
+      return (
+        '<li class="rt-step' + kindCls + '">' +
+        '  <span class="rt-dot" aria-hidden="true"></span>' +
+        '  <div class="rt-card">' +
+        '    <div class="rt-time-row">' +
+        '      <span class="rt-time">' + ico('clock', 'ico-xs') + ' ' + step.time + '</span>' +
+        '      ' + pillHtml +
+        '    </div>' +
+        '    <div class="rt-title">' + step.title + '</div>' +
+        '    <p class="rt-note" style="margin-top:3px;">' + step.note + '</p>' +
+        '  </div>' +
+        '</li>'
+      );
+    }).join('') + '</ol>';
   }
 
-  document.querySelectorAll('#day2VariantControl .seg-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      state.day2Variant = btn.getAttribute('data-variant');
-      saveState();
-      renderDay2Variant();
-      showToast('Plan Ziua 2: Varianta ' + state.day2Variant + ' salvată');
+  function renderPlanItinerary() {
+    var tabsEl = document.getElementById('planDayTabs');
+    var cardEl = document.getElementById('planDayCard');
+    if (!tabsEl || !cardEl || !DATA.itinerary) return;
+
+    var activeDay = DATA.itinerary[state.activeDay] ? state.activeDay : '1';
+    var dayKeys = ['1', '2', '3'];
+
+    tabsEl.innerHTML = '<div class="day-tabs-grid">' + dayKeys.map(function (key) {
+      var d = DATA.itinerary[key];
+      var selected = key === activeDay;
+      return (
+        '<button type="button" class="day-pill-card' + (selected ? ' selected' : '') + '" data-plan-day="' + key + '">' +
+        '  <span class="day-pill-num">' + d.dayNum + '</span>' +
+        '  <span class="day-pill-date">' + d.shortDate + '</span>' +
+        '  <span class="day-pill-sub">' + d.shortLabel + '</span>' +
+        '</button>'
+      );
+    }).join('') + '</div>';
+
+    var day = DATA.itinerary[activeDay];
+    var variantSwitcherHtml = '';
+    var variantSubHtml = '';
+    var steps = day.steps || [];
+    var cta = day.cta;
+
+    if (activeDay === '2' && day.variants) {
+      var vKey = state.day2Variant === 'B' ? 'B' : 'A';
+      var activeVar = day.variants[vKey];
+      steps = activeVar.steps;
+      cta = activeVar.cta;
+      variantSwitcherHtml =
+        '<div class="segmented" id="day2VariantControl" style="margin:10px 0 8px;">' +
+        '  <button type="button" class="seg-btn' + (vKey === 'A' ? ' active' : '') + '" data-variant="A">' + ico('mountain', 'ico-sm') + ' Var. A · Voroneț</button>' +
+        '  <button type="button" class="seg-btn' + (vKey === 'B' ? ' active' : '') + '" data-variant="B">' + ico('train', 'ico-sm') + ' Var. B · Mocănița</button>' +
+        '</div>';
+      variantSubHtml = '<p class="plan-variant-sub">' + activeVar.subtitle + '</p>';
+    }
+
+    var warningHtml = day.warning
+      ? '<div class="callout callout-red" style="margin-bottom:10px;"><span class="callout-title">' + ico('alert', 'ico-sm') + ' Atenție Cetatea Sucevei</span>' + day.warning + '</div>'
+      : '';
+
+    var ctaHtml = '';
+    if (cta) {
+      var jumpAttrs = 'data-jump-tab="' + cta.tab + '"';
+      if (cta.dir) jumpAttrs += ' data-jump-dir="' + cta.dir + '"';
+      if (cta.filter) jumpAttrs += ' data-jump-filter="' + cta.filter + '"';
+      ctaHtml =
+        '<button type="button" class="btn btn-soft btn-sm btn-full" ' + jumpAttrs + '>' +
+        ico(cta.icon || 'compass', 'ico-sm') + ' ' + cta.text + ' →</button>';
+    }
+
+    cardEl.innerHTML =
+      '<article class="card card-featured">' +
+      '  <div class="tag-row">' +
+      '    <span class="tag ' + day.badgeClass + '">' + day.badge + '</span>' +
+      '    <span class="tag tag-blue">' + day.shortDate + ' 2027</span>' +
+      '  </div>' +
+      '  <h3 style="margin:0 0 4px; font-size:16px;">' + day.fullTitle + '</h3>' +
+      '  ' + variantSwitcherHtml +
+      '  ' + variantSubHtml +
+      '  ' + buildPlanTimelineHtml(steps) +
+      '  ' + warningHtml +
+      '  ' + ctaHtml +
+      '</article>';
+
+    tabsEl.querySelectorAll('.day-pill-card').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.activeDay = btn.getAttribute('data-plan-day');
+        saveState();
+        renderPlanItinerary();
+      });
     });
-  });
+
+    cardEl.querySelectorAll('#day2VariantControl .seg-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.day2Variant = btn.getAttribute('data-variant');
+        saveState();
+        renderPlanItinerary();
+        showToast('Plan Ziua 2: Varianta ' + state.day2Variant + ' salvată');
+      });
+    });
+  }
 
   // Copy Address
   var copyAddressBtn = document.getElementById('copyAddressBtn');
@@ -1437,7 +1505,7 @@
       setChecklistOpen(false);
       setFuelOpen(false);
       applyPreferences();
-      renderDay2Variant();
+      renderPlanItinerary();
       renderDirectionView();
       renderBorderSection();
       renderPlaces();
@@ -1530,7 +1598,7 @@
      ------------------------------------------------------------------------ */
   applyPreferences();
   updateTripStatusBadge();
-  renderDay2Variant();
+  renderPlanItinerary();
   renderDirectionView();
   renderBorderSection();
   renderPlaces();

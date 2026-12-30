@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
   <title>Ghid Bucovina — La Căsuțe-n Bucovina</title>
-  <link rel="stylesheet" href="css/styles.css?v=4.8" />
+  <link rel="stylesheet" href="css/styles.css?v=4.9" />
 </head>
 <body>
   <!-- Iconițele SVG sunt încărcate sincron din js/icons.js -->
@@ -98,59 +98,14 @@
           </div>
         </div>
 
-        <!-- Program pe zile -->
+        <!-- Program pe zile (selector 3 zile + timeline vizual) -->
         <div class="section-head">
-          <h2 class="section-title"><svg class="ico"><use href="#ico-calendar"/></svg> Program sugerat</h2>
-          <span class="section-meta">3 zile în doi</span>
+          <h2 class="section-title"><svg class="ico"><use href="#ico-calendar"/></svg> Program pe zile</h2>
+          <span class="section-meta">4 – 6 ian.</span>
         </div>
 
-        <article class="day-card">
-          <div class="day-header">
-            <h3>Luni, 4 ian. — Drum &amp; Relaxare</h3>
-            <span class="tag tag-green">Ziua 1</span>
-          </div>
-          <ul class="bullet-list">
-            <li><strong>05:30 – 06:30:</strong> Plecare din Chișinău prin Vama Sculeni (sau Albița dacă e coadă).</li>
-            <li><strong>Prânz:</strong> Check-in la <strong>La Căsuțe-n Bucovina</strong> (sună gazda cu 1–2h înainte).</li>
-            <li><strong>După-amiază:</strong> Plimbare liniștită la <strong>Codrul Secular Slătioara</strong> (7,5 km) sau relaxare la căsuță.</li>
-          </ul>
-        </article>
-
-        <article class="day-card day-accent">
-          <div class="day-header">
-            <h3>Marți, 5 ian. — Zi plină în Bucovina</h3>
-            <span class="tag tag-amber">Ziua 2</span>
-          </div>
-          <p class="muted-text" style="margin:0 0 8px;">Alege direcția preferată (se salvează automat):</p>
-          <div class="segmented" id="day2VariantControl">
-            <button type="button" class="seg-btn active" data-variant="A">
-              <svg class="ico ico-sm"><use href="#ico-mountain"/></svg> Var. A · Voroneț
-            </button>
-            <button type="button" class="seg-btn" data-variant="B">
-              <svg class="ico ico-sm"><use href="#ico-train"/></svg> Var. B · Mocănița
-            </button>
-          </div>
-          <div class="variant-box" id="day2VariantBody"></div>
-          <div class="callout callout-red" style="margin-bottom:0;">
-            <span class="callout-title"><svg class="ico ico-sm"><use href="#ico-alert"/></svg> Atenție Cetatea Sucevei</span>
-            Pe <strong>6–7 ianuarie 2027 este ÎNCHISĂ</strong>! Dacă vreți s-o vedeți, mergeți doar pe <strong>5 ianuarie</strong>.
-          </div>
-        </article>
-
-        <article class="day-card day-home">
-          <div class="day-header">
-            <h3>Miercuri, 6 ian. — Spre casă</h3>
-            <span class="tag tag-blue">Ziua 3 · Boboteaza</span>
-          </div>
-          <ul class="bullet-list">
-            <li><strong>Dimineață:</strong> <strong>Salina Cacica</strong> (09:00–17:00, deschisă pe 6 ian.) sau <strong>Voroneț</strong>.</li>
-            <li><strong>La jumătate:</strong> Parc &amp; cafea la <strong>Castelul Sturdza</strong> (Miclăușeni, opțional).</li>
-            <li><strong>Înainte de vamă:</strong> <strong>Palas Mall &amp; Palatul Culturii (Iași)</strong> → Vama Sculeni → Chișinău.</li>
-          </ul>
-          <button type="button" class="btn btn-soft btn-sm btn-full" style="margin-top:10px;" data-jump-tab="drum" data-jump-dir="intors">
-            <svg class="ico ico-sm"><use href="#ico-home"/></svg> Vezi traseul complet spre casă →
-          </button>
-        </article>
+        <div id="planDayTabs"></div>
+        <div id="planDayCard"></div>
 
         <!-- Vreme & Cazare -->
         <div class="section-head">
@@ -712,8 +667,8 @@
     </nav>
   </div>
 
-  <script src="js/icons.js?v=4.8" defer></script>
-  <script src="js/data.js?v=4.8" defer></script>
-  <script src="js/app.js?v=4.8" defer></script>
+  <script src="js/icons.js?v=4.9" defer></script>
+  <script src="js/data.js?v=4.9" defer></script>
+  <script src="js/app.js?v=4.9" defer></script>
 </body>
 </html>
