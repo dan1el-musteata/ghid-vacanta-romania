@@ -2,7 +2,7 @@
    Service Worker — Cache Offline pentru PWA (Ghid Bucovina)
    ========================================================================== */
 
-var CACHE_NAME = 'bucovina-guide-v4-5';
+var CACHE_NAME = 'bucovina-guide-v4-6';
 var ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -10,6 +10,7 @@ var ASSETS_TO_CACHE = [
   './js/data.js',
   './js/app.js',
   './manifest.webmanifest',
+  './icons/sprite.html',
   './icons/icon.svg',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
