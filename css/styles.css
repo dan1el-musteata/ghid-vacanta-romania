@@ -135,6 +135,47 @@ select {
   color: inherit;
 }
 
+/* Reusable SVG Icon System (Lucide-style strokes matching bottom tabbar) */
+.svg-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ico {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  display: inline-block;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.2em;
+}
+
+.ico-xs {
+  width: 13px;
+  height: 13px;
+}
+
+.ico-sm {
+  width: 15px;
+  height: 15px;
+}
+
+.ico-lg {
+  width: 20px;
+  height: 20px;
+}
+
+.ico-fill {
+  fill: currentColor;
+}
+
 /* Mobile App Shell — strict mobile dimensions */
 .app-shell {
   width: 100%;
@@ -280,6 +321,12 @@ body.driving-mode .driving-bar {
   margin-bottom: 8px;
 }
 
+.driving-bar-head > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .driving-exit-btn {
   background: rgba(255, 255, 255, 0.16);
   color: #ffffff;
@@ -289,6 +336,9 @@ body.driving-mode .driving-bar {
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .driving-actions {
@@ -691,6 +741,10 @@ body.driving-mode .tab-btn span {
   font-weight: 700;
   cursor: pointer;
   padding: 6px 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
 }
 
@@ -753,9 +807,11 @@ body.driving-mode .tab-btn span {
 }
 
 .callout-title {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-weight: 800;
-  margin-bottom: 3px;
+  margin-bottom: 4px;
 }
 
 .callout-green { background: var(--primary-soft); border-left: 3.5px solid var(--primary); }
@@ -836,6 +892,9 @@ body.driving-mode .tab-btn span {
   font-size: 14.5px;
   font-weight: 800;
   margin-bottom: 9px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 /* Collapsible Checklist Accordion */
@@ -867,6 +926,9 @@ body.driving-mode .tab-btn span {
   font-size: 16.5px;
   font-weight: 800;
   color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
 }
 
 .accordion-sub {
@@ -908,6 +970,14 @@ body.driving-mode .tab-btn span {
   font-size: 15.5px;
   font-weight: 800;
   line-height: 1.3;
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.place-title .ico {
+  margin-top: 2px;
+  color: var(--primary);
 }
 
 .place-quick-actions {
@@ -969,6 +1039,9 @@ body.driving-mode .tab-btn span {
   font-size: 12.5px;
   font-weight: 700;
   color: var(--info);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .place-desc {
@@ -1033,6 +1106,9 @@ body.dark .border-option.selected {
 .border-name {
   font-size: 14.5px;
   font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .border-stats {
@@ -1071,7 +1147,10 @@ body.dark .border-option.selected {
 .link-tile strong {
   font-size: 13px;
   color: var(--primary);
-  margin-bottom: 2px;
+  margin-bottom: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .link-tile span {
@@ -1162,6 +1241,9 @@ body.dark .border-option.selected {
   letter-spacing: 0.5px;
   color: var(--text-muted);
   margin: 13px 0 7px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .check-item {
@@ -1412,7 +1494,9 @@ body.dark .border-option.selected {
 }
 
 .setting-label strong {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 7px;
   font-size: 14px;
 }
 
@@ -1485,9 +1569,12 @@ body.dark .border-option.selected {
 }
 
 .dish-pill strong {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 13px;
-  margin-bottom: 2px;
+  margin-bottom: 3px;
+  color: var(--primary);
 }
 
 /* Empty State */

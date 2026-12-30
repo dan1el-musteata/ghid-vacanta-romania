@@ -1,6 +1,6 @@
 /* ==========================================================================
    Ghid Vacanță Bucovina — Logica aplicației & Persistență LocalStorage
-   Funcționează 100% offline (inclusiv deschis direct prin file:// pe telefon)
+   Funcționează 100% offline · Iconițe SVG reutilizabile din sprite
    ========================================================================== */
 
 (function () {
@@ -47,7 +47,6 @@
       if (raw) {
         saved = JSON.parse(raw) || {};
       } else {
-        // Migrare automată din versiunea anterioară dacă există
         var oldTheme = localStorage.getItem('gemenea_theme');
         if (oldTheme === 'dark' || oldTheme === 'light') saved.theme = oldTheme;
         var oldCheck = localStorage.getItem('gemenea_checklist_v1');
@@ -78,8 +77,13 @@
   var state = loadState();
 
   /* ------------------------------------------------------------------------
-     2. Helpers (Toast, Waze URL, Escape HTML)
+     2. Helpers (Reusable SVG Icon, Toast, Waze URL, Escape HTML)
      ------------------------------------------------------------------------ */
+  function ico(name, extraCls) {
+    var cls = extraCls ? 'ico ' + extraCls : 'ico';
+    return '<svg class="' + cls + '" aria-hidden="true"><use href="#ico-' + name + '"/></svg>';
+  }
+
   var toastTimer = null;
   var toastEl = document.getElementById('toast');
 
@@ -110,12 +114,12 @@
     return state.navApp === 'waze' ? wazeUrl : googleUrl;
   }
 
-  function getNavLabel(googleText, wazeText) {
-    return state.navApp === 'waze' ? wazeText : googleText;
+  function getNavHtml(googleHtml, wazeHtml) {
+    return state.navApp === 'waze' ? wazeHtml : googleHtml;
   }
 
   /* ------------------------------------------------------------------------
-     3. Theme, Font Size & Topbar
+     3. Theme, Font Size, Driving Mode & Topbar
      ------------------------------------------------------------------------ */
   var quickThemeBtn = document.getElementById('quickThemeBtn');
   var quickDrivingBtn = document.getElementById('quickDrivingBtn');
@@ -133,7 +137,7 @@
     document.body.classList.toggle('driving-mode', isDriving);
 
     if (quickThemeBtn) {
-      quickThemeBtn.textContent = isDark ? '☀️' : '🌙';
+      quickThemeBtn.innerHTML = ico(isDark ? 'sun' : 'moon');
       quickThemeBtn.setAttribute('aria-label', isDark ? 'Activează mod zi' : 'Activează mod noapte');
     }
     if (quickDrivingBtn) {
@@ -145,7 +149,6 @@
     if (settingLargeFont) settingLargeFont.checked = state.fontSize === 'large';
     if (metaThemeColor) metaThemeColor.setAttribute('content', isDark ? '#15211d' : '#144d3c');
 
-    // Actualizează selectorul de navigație
     var navBtns = document.querySelectorAll('#settingNavApp .seg-btn');
     navBtns.forEach(function (btn) {
       btn.classList.toggle('active', btn.getAttribute('data-nav') === state.navApp);
@@ -162,7 +165,7 @@
     drum: 'Trasee, Vămi live & Rovinietă',
     locatii: 'Obiective 4–5 ian. & opriri spre casă',
     mancare: 'Restaurante & specialități Bucovina',
-    util: 'Checklist, Calculator & Setări'
+    util: 'Checklist, Calculatoare & Setări'
   };
 
   var topbarSubtitle = document.getElementById('topbarSubtitle');
@@ -197,7 +200,6 @@
     });
   });
 
-  // Butoane interne de salt între tab-uri
   document.addEventListener('click', function (e) {
     var jumpBtn = e.target.closest('[data-jump-tab]');
     if (!jumpBtn) return;
@@ -225,19 +227,19 @@
     if (!badge) return;
 
     var now = new Date();
-    var start = new Date(2027, 0, 4); // 4 ianuarie 2027
+    var start = new Date(2027, 0, 4);
     var end = new Date(2027, 0, 6, 23, 59, 59);
     var todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     var diffDays = Math.round((start - todayMidnight) / 86400000);
 
     if (diffDays > 1) {
-      badge.textContent = '⏳ Peste ' + diffDays + ' zile';
+      badge.innerHTML = ico('clock', 'ico-xs') + ' Peste ' + diffDays + ' zile';
     } else if (diffDays === 1) {
-      badge.textContent = '🚗 Plecare mâine!';
+      badge.innerHTML = ico('car', 'ico-xs') + ' Plecare mâine!';
     } else if (now >= start && now <= end) {
-      badge.textContent = '🏔️ În vacanță acum!';
+      badge.innerHTML = ico('mountain', 'ico-xs') + ' În vacanță acum!';
     } else {
-      badge.textContent = '❄️ Vacanță în doi';
+      badge.innerHTML = ico('snowflake', 'ico-xs') + ' Vacanță în doi';
     }
   }
 
@@ -253,30 +255,34 @@
     var heroNavBtn = document.getElementById('heroNavBtn');
     if (heroNavBtn) {
       heroNavBtn.href = getNavLink(border.mapsUrl, acc.wazeUrl);
-      heroNavBtn.textContent = getNavLabel('🧭 Spre Gemenea', '🚙 Waze Gemenea');
+      heroNavBtn.innerHTML = getNavHtml(
+        ico('compass') + ' Spre Gemenea',
+        ico('navigation') + ' Waze Gemenea'
+      );
     }
 
     var heroWazeBtn = document.getElementById('heroWazeBtn');
     if (heroWazeBtn) {
       heroWazeBtn.href = state.navApp === 'waze' ? border.mapsUrl : acc.wazeUrl;
-      heroWazeBtn.textContent = state.navApp === 'waze' ? '🗺️ Google Maps' : '🚙 Waze cazare';
+      heroWazeBtn.innerHTML = state.navApp === 'waze'
+        ? ico('map') + ' Google Maps'
+        : ico('navigation') + ' Waze cazare';
     }
 
     var drivingNavBtn = document.getElementById('drivingNavBtn');
     if (drivingNavBtn) {
       drivingNavBtn.href = getNavLink(border.mapsUrl, acc.wazeUrl);
-      drivingNavBtn.textContent = getNavLabel('🧭 Spre cazare', '🚙 Waze cazare');
+      drivingNavBtn.innerHTML = getNavHtml(
+        ico('compass') + ' Spre cazare',
+        ico('navigation') + ' Waze cazare'
+      );
     }
 
     var cazareNavBtn = document.getElementById('cazareNavBtn');
-    if (cazareNavBtn) {
-      cazareNavBtn.href = acc.mapsPin;
-    }
+    if (cazareNavBtn) cazareNavBtn.href = acc.mapsPin;
 
     var cazareWazeBtn = document.getElementById('cazareWazeBtn');
-    if (cazareWazeBtn) {
-      cazareWazeBtn.href = acc.wazeUrl;
-    }
+    if (cazareWazeBtn) cazareWazeBtn.href = acc.wazeUrl;
   }
 
   function renderDay2Variant() {
@@ -296,7 +302,8 @@
         '<li><strong>Prânz:</strong> La Ceaune sau Casa Humor</li>' +
         '<li><strong>După-amiaza:</strong> Telescaun – Pârtia Șoimul &amp; Parcul Ariniș (26,6 km) → Mănăstirea Humorului (29,2 km)</li>' +
         '</ul>' +
-        '<button type="button" class="btn btn-soft btn-sm btn-full" style="margin-top:10px;" data-jump-tab="locatii" data-jump-filter="nearby">📍 Deschide locațiile din zonă</button>';
+        '<button type="button" class="btn btn-soft btn-sm btn-full" style="margin-top:10px;" data-jump-tab="locatii" data-jump-filter="nearby">' +
+        ico('pin', 'ico-sm') + ' Deschide locațiile din zonă</button>';
     } else {
       container.innerHTML =
         '<strong>Nord-Vest · Romantic &amp; Trenul Luminilor:</strong>' +
@@ -305,7 +312,8 @@
         '<li><strong>Prânz:</strong> Mănăstirea Moldovița (35,7 km)</li>' +
         '<li><strong>Ora 16:00:</strong> <strong>Mocănița Huțulca – Trenul Luminilor</strong> (40,4 km, tren iluminat festiv!)</li>' +
         '</ul>' +
-        '<button type="button" class="btn btn-soft btn-sm btn-full" style="margin-top:10px;" data-jump-tab="locatii" data-jump-filter="nearby">🚂 Vezi detalii &amp; bilete Mocănița</button>';
+        '<button type="button" class="btn btn-soft btn-sm btn-full" style="margin-top:10px;" data-jump-tab="locatii" data-jump-filter="nearby">' +
+        ico('train', 'ico-sm') + ' Vezi detalii &amp; bilete Mocănița</button>';
     }
   }
 
@@ -325,7 +333,7 @@
       var text = DATA.accommodation.address;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(function () {
-          showToast('📋 Adresa cazării a fost copiată!');
+          showToast('Adresa cazării a fost copiată!');
         });
       } else {
         var ta = document.createElement('textarea');
@@ -334,7 +342,7 @@
         ta.select();
         try {
           document.execCommand('copy');
-          showToast('📋 Adresa cazării a fost copiată!');
+          showToast('Adresa cazării a fost copiată!');
         } catch (e) {}
         document.body.removeChild(ta);
       }
@@ -354,7 +362,7 @@
       clearTimeout(notesSaveTimer);
       notesSaveTimer = setTimeout(function () {
         saveState();
-        if (notesStatusEl) notesStatusEl.textContent = 'Salvat local ✓';
+        if (notesStatusEl) notesStatusEl.textContent = 'Salvat local';
       }, 350);
     });
   }
@@ -398,13 +406,14 @@
     selectorEl.innerHTML = keys.map(function (key) {
       var b = DATA.borders[key];
       var selected = state.selectedBorder === key;
+      var badgeIconHtml = b.badgeIcon ? ico(b.badgeIcon, 'ico-xs') : '';
       return (
         '<div class="border-option' + (selected ? ' selected' : '') + '" data-border="' + key + '" role="button" tabindex="0">' +
         '  <div class="border-option-head">' +
-        '    <span class="border-name">' + (selected ? '✓ ' : '') + b.name + '</span>' +
+        '    <span class="border-name">' + (selected ? ico('check', 'ico-sm') : '') + b.name + '</span>' +
         '    <span class="border-stats">' + b.km + ' · ' + b.time.replace(' + vamă', '') + '</span>' +
         '  </div>' +
-        '  <p class="border-desc">' + b.quality + ' · <span class="tag ' + b.badgeClass + '" style="padding:2px 7px;">' + b.badge + '</span></p>' +
+        '  <p class="border-desc">' + b.quality + ' · <span class="tag ' + b.badgeClass + '" style="padding:2px 7px;">' + badgeIconHtml + ' ' + b.badge + '</span></p>' +
         '</div>'
       );
     }).join('');
@@ -415,27 +424,33 @@
     }).join('');
 
     var primaryBtnHref = getNavLink(active.mapsUrl, DATA.accommodation.wazeUrl);
-    var primaryBtnLabel = getNavLabel('🗺️ Traseu Google Maps', '🚙 Navighează cu Waze');
+    var primaryBtnHtml = getNavHtml(
+      ico('map', 'ico-sm') + ' Traseu Google Maps',
+      ico('navigation', 'ico-sm') + ' Navighează cu Waze'
+    );
     var secondaryBtnHref = state.navApp === 'waze' ? active.mapsUrl : active.wazeBorderUrl;
-    var secondaryBtnLabel = state.navApp === 'waze' ? '🗺️ Google Maps' : '🚙 Waze Vamă';
+    var secondaryBtnHtml = state.navApp === 'waze'
+      ? ico('map', 'ico-sm') + ' Google Maps'
+      : ico('navigation', 'ico-sm') + ' Waze Vamă';
     var secondaryBtnCls = state.navApp === 'waze' ? 'btn-soft' : 'btn-waze';
+    var activeBadgeIcon = active.badgeIcon ? ico(active.badgeIcon, 'ico-xs') : '';
 
     detailEl.innerHTML =
       '<div class="card card-featured">' +
       '  <div class="tag-row">' +
-      '    <span class="tag ' + active.badgeClass + '">' + active.badge + '</span>' +
+      '    <span class="tag ' + active.badgeClass + '">' + activeBadgeIcon + ' ' + active.badge + '</span>' +
       '    <span class="tag tag-blue">' + active.km + ' · ' + active.time + '</span>' +
       '  </div>' +
       '  <h3 style="margin:0 0 6px; font-size:16.5px;">' + active.name + '</h3>' +
       '  <div class="route-chain">' + active.chain + '</div>' +
       '  <ul class="bullet-list">' + notesHtml + '</ul>' +
       '  <div class="callout callout-amber" style="margin-bottom:12px;">' +
-      '    <span class="callout-title">⚠️ Atenție pe traseu</span>' +
+      '    <span class="callout-title">' + ico('alert', 'ico-sm') + ' Atenție pe traseu</span>' +
       '    ' + active.warning +
       '  </div>' +
       '  <div class="btn-row">' +
-      '    <a class="btn btn-primary btn-sm" target="_blank" rel="noopener" href="' + primaryBtnHref + '">' + primaryBtnLabel + '</a>' +
-      '    <a class="btn ' + secondaryBtnCls + ' btn-sm" target="_blank" rel="noopener" href="' + secondaryBtnHref + '">' + secondaryBtnLabel + '</a>' +
+      '    <a class="btn btn-primary btn-sm" target="_blank" rel="noopener" href="' + primaryBtnHref + '">' + primaryBtnHtml + '</a>' +
+      '    <a class="btn ' + secondaryBtnCls + ' btn-sm" target="_blank" rel="noopener" href="' + secondaryBtnHref + '">' + secondaryBtnHtml + '</a>' +
       '  </div>' +
       '</div>';
 
@@ -451,7 +466,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. Tab 3 & Tab 4: Place & Restaurant Cards (Custom Add, Visited at Bottom, No Call Btns)
+     7. Tab 3 & Tab 4: Place & Restaurant Cards (Custom Add, Visited at Bottom)
      ------------------------------------------------------------------------ */
   function buildCustomNavLinks(name, locationText) {
     var raw = (locationText || '').trim();
@@ -466,21 +481,21 @@
   function mapCustomPlaceToItem(cp) {
     var links = buildCustomNavLinks(cp.name, cp.location);
     var catTag = cp.category === 'home'
-      ? { text: '🏠 6 ian. (Spre casă)', cls: 'tag-blue' }
-      : { text: '🌲 4–5 ian. (Zonă)', cls: 'tag-green' };
+      ? { text: '6 ian. (Spre casă)', cls: 'tag-blue', icon: 'home' }
+      : { text: '4–5 ian. (Zonă)', cls: 'tag-green', icon: 'trees' };
     return {
       id: cp.id,
       category: cp.category || 'nearby',
       isCustom: true,
-      icon: '📌',
+      icon: 'pin',
       name: escapeHtml(cp.name),
       distance: 'Adăugat de tine',
       direction: cp.location && !/^https?:\/\//i.test(cp.location.trim())
         ? escapeHtml(cp.location.trim())
         : 'Locație personalizată',
       description: cp.note ? escapeHtml(cp.note) : 'Locație adăugată manual în ghidul vostru.',
-      meta: '✨ Salvat local în telefon',
-      tags: [{ text: '✨ Adăugat', cls: 'tag-purple' }, catTag],
+      meta: 'Salvat local în telefon',
+      tags: [{ text: 'Adăugat', cls: 'tag-purple', icon: 'sparkles' }, catTag],
       mapsDir: links.mapsDir,
       wazeUrl: links.wazeUrl
     };
@@ -491,15 +506,15 @@
     return {
       id: cf.id,
       isCustom: true,
-      icon: '🍴',
+      icon: 'utensils',
       name: escapeHtml(cf.name),
       distance: 'Adăugat de tine',
       direction: cf.location && !/^https?:\/\//i.test(cf.location.trim())
         ? escapeHtml(cf.location.trim())
         : 'Loc de mâncat adăugat',
       description: cf.note ? escapeHtml(cf.note) : 'Restaurant / cafenea adăugată manual în lista voastră.',
-      meta: '✨ Salvat local în telefon',
-      tags: [{ text: '✨ Adăugat', cls: 'tag-purple' }],
+      meta: 'Salvat local în telefon',
+      tags: [{ text: 'Adăugat', cls: 'tag-purple', icon: 'sparkles' }],
       mapsDir: links.mapsDir,
       wazeUrl: links.wazeUrl
     };
@@ -515,44 +530,50 @@
     if (isVisited) cardClasses.push('is-visited');
 
     var tagsHtml = (item.tags || []).map(function (t) {
-      return '<span class="tag ' + t.cls + '">' + t.text + '</span>';
+      var tIco = t.icon ? ico(t.icon, 'ico-xs') : '';
+      return '<span class="tag ' + t.cls + '">' + tIco + ' ' + t.text + '</span>';
     }).join('');
 
     if (isVisited) {
-      tagsHtml = '<span class="tag tag-green">✓ Vizitat</span>' + tagsHtml;
+      tagsHtml = '<span class="tag tag-green">' + ico('check', 'ico-xs') + ' Vizitat</span>' + tagsHtml;
     }
 
     var wazeHref = item.wazeUrl || getWazeUrl(item.lat, item.lng);
     var primaryHref = getNavLink(item.mapsDir, wazeHref);
-    var primaryLabel = getNavLabel('🧭 Traseu Maps', '🚙 Waze');
+    var primaryHtml = getNavHtml(
+      ico('compass', 'ico-sm') + ' Traseu Maps',
+      ico('navigation', 'ico-sm') + ' Waze'
+    );
     var altHref = state.navApp === 'waze' ? item.mapsDir : wazeHref;
-    var altLabel = state.navApp === 'waze' ? '🗺️ Maps' : '🚙 Waze';
+    var altHtml = state.navApp === 'waze'
+      ? ico('map', 'ico-sm') + ' Maps'
+      : ico('navigation', 'ico-sm') + ' Waze';
     var altCls = state.navApp === 'waze' ? 'btn-soft' : 'btn-waze';
 
     var deleteBtnHtml = item.isCustom
-      ? '<button type="button" class="mini-toggle" data-delete-custom="' + customType + '" data-id="' + item.id + '" aria-label="Șterge" title="Șterge" style="color:var(--danger);">🗑️</button>'
+      ? '<button type="button" class="mini-toggle" data-delete-custom="' + customType + '" data-id="' + item.id + '" aria-label="Șterge" title="Șterge" style="color:var(--danger);">' + ico('trash', 'ico-sm') + '</button>'
       : '';
 
     return (
       '<article class="' + cardClasses.join(' ') + '" data-item-id="' + item.id + '">' +
       (tagsHtml ? '<div class="tag-row">' + tagsHtml + '</div>' : '') +
       '  <div class="place-top">' +
-      '    <h3 class="place-title">' + item.icon + ' ' + item.name + '</h3>' +
+      '    <h3 class="place-title">' + ico(item.icon || 'pin') + ' <span>' + item.name + '</span></h3>' +
       '    <div class="place-quick-actions">' +
-      '      <button type="button" class="mini-toggle ' + (isFav ? 'fav-active' : '') + '" data-action="fav" data-id="' + item.id + '" aria-label="Salvează la favorite" title="Favorit">' + (isFav ? '★' : '☆') + '</button>' +
-      '      <button type="button" class="mini-toggle ' + (isVisited ? 'visited-active' : '') + '" data-action="visited" data-id="' + item.id + '" aria-label="Marchează ca vizitat" title="Vizitat">✓</button>' +
+      '      <button type="button" class="mini-toggle ' + (isFav ? 'fav-active' : '') + '" data-action="fav" data-id="' + item.id + '" aria-label="Salvează la favorite" title="Favorit">' + ico(isFav ? 'star-fill' : 'star', 'ico-sm') + '</button>' +
+      '      <button type="button" class="mini-toggle ' + (isVisited ? 'visited-active' : '') + '" data-action="visited" data-id="' + item.id + '" aria-label="Marchează ca vizitat" title="Vizitat">' + ico('check', 'ico-sm') + '</button>' +
       '      ' + deleteBtnHtml +
       '    </div>' +
       '  </div>' +
       '  <div class="place-submeta">' +
       '    <span class="dist-pill">' + item.distance + '</span>' +
-      '    <span class="dir-text">🧭 ' + item.direction + '</span>' +
+      '    <span class="dir-text">' + ico('compass', 'ico-xs') + ' ' + item.direction + '</span>' +
       '  </div>' +
       '  <p class="place-desc">' + item.description + '</p>' +
       '  <div class="place-info-bar">' + item.meta + '</div>' +
       '  <div class="btn-row">' +
-      '    <a class="btn btn-primary btn-sm" target="_blank" rel="noopener" href="' + primaryHref + '">' + primaryLabel + '</a>' +
-      '    <a class="btn ' + altCls + ' btn-sm" target="_blank" rel="noopener" href="' + altHref + '">' + altLabel + '</a>' +
+      '    <a class="btn btn-primary btn-sm" target="_blank" rel="noopener" href="' + primaryHref + '">' + primaryHtml + '</a>' +
+      '    <a class="btn ' + altCls + ' btn-sm" target="_blank" rel="noopener" href="' + altHref + '">' + altHtml + '</a>' +
       '  </div>' +
       '</article>'
     );
@@ -575,20 +596,21 @@
       visited: allPlaces.filter(function (p) { return !!state.visited[p.id]; }).length
     };
 
-    var labels = {
-      all: 'Toate',
-      nearby: '🌲 4–5 ian.',
-      home: '🏠 6 ian.',
-      added: '✨ Adăugate',
-      fav: '⭐ Favorite',
-      visited: '✓ Vizitate'
+    var chipsMeta = {
+      all: { icon: '', label: 'Toate' },
+      nearby: { icon: 'trees', label: '4–5 ian.' },
+      home: { icon: 'home', label: '6 ian.' },
+      added: { icon: 'sparkles', label: 'Adăugate' },
+      fav: { icon: 'star', label: 'Favorite' },
+      visited: { icon: 'check', label: 'Vizitate' }
     };
 
     document.querySelectorAll('#placesFilterBar .chip').forEach(function (chip) {
       var f = chip.getAttribute('data-filter');
-      if (!labels[f]) return;
+      if (!chipsMeta[f]) return;
       chip.classList.toggle('active', f === filter);
-      chip.innerHTML = labels[f] + ' <span class="chip-count">(' + counts[f] + ')</span>';
+      var iconPart = chipsMeta[f].icon ? ico(chipsMeta[f].icon, 'ico-xs') + ' ' : '';
+      chip.innerHTML = iconPart + chipsMeta[f].label + ' <span class="chip-count">(' + counts[f] + ')</span>';
     });
 
     var filtered = allPlaces.filter(function (p) {
@@ -609,9 +631,9 @@
 
     if (filtered.length === 0) {
       var emptyMsg = 'Nu există locații în această categorie.';
-      if (filter === 'fav') emptyMsg = 'Nu ai adăugat încă locații la favorite. Apasă pe ☆ pe orice loc care vă place!';
-      else if (filter === 'visited') emptyMsg = 'Nu ați marcat încă nicio locație ca vizitată. Apasă pe ✓ după ce ajungeți acolo!';
-      else if (filter === 'added') emptyMsg = 'Nu ai adăugat încă locații proprii. Apasă pe „+ Adaugă” sus!';
+      if (filter === 'fav') emptyMsg = 'Nu ai adăugat încă locații la favorite. Apasă pe stea pe orice loc care vă place!';
+      else if (filter === 'visited') emptyMsg = 'Nu ați marcat încă nicio locație ca vizitată. Apasă pe bifă după ce ajungeți acolo!';
+      else if (filter === 'added') emptyMsg = 'Nu ai adăugat încă locații proprii. Apasă pe „Adaugă” sus!';
       listEl.innerHTML = '<div class="empty-state">' + emptyMsg + '</div>';
       return;
     }
@@ -632,15 +654,14 @@
       var key = btn.getAttribute('data-food-tab');
       btn.classList.toggle('active', key === tab);
       if (key === 'recommended') {
-        btn.textContent = '⭐ Recomandate (' + DATA.restaurants.length + ')';
+        btn.innerHTML = ico('star', 'ico-sm') + ' Recomandate (' + DATA.restaurants.length + ')';
       } else {
-        btn.textContent = '✨ Adăugate (' + customFoods.length + ')';
+        btn.innerHTML = ico('sparkles', 'ico-sm') + ' Adăugate (' + customFoods.length + ')';
       }
     });
 
     var items = tab === 'added' ? customFoods.slice() : DATA.restaurants.slice();
 
-    // Vizitate la final și aici pentru ordine curată
     items.sort(function (a, b) {
       var av = state.visited[a.id] ? 1 : 0;
       var bv = state.visited[b.id] ? 1 : 0;
@@ -648,7 +669,7 @@
     });
 
     if (items.length === 0) {
-      listEl.innerHTML = '<div class="empty-state">Nu ai adăugat încă restaurante sau cafenele. Apasă pe „+ Adaugă” sus!</div>';
+      listEl.innerHTML = '<div class="empty-state">Nu ai adăugat încă restaurante sau cafenele. Apasă pe „Adaugă” sus!</div>';
       return;
     }
 
@@ -729,7 +750,7 @@
       addPlaceForm.style.display = 'none';
       saveState();
       renderPlaces();
-      showToast('📌 Locație adăugată!');
+      showToast('Locație adăugată!');
     });
   }
 
@@ -777,7 +798,7 @@
       state.foodTab = 'added';
       saveState();
       renderRestaurants();
-      showToast('🍴 Adăugat la Mâncare → Adăugate!');
+      showToast('Adăugat la Mâncare → Adăugate');
     });
   }
 
@@ -814,11 +835,11 @@
     if (action === 'fav') {
       state.favorites[id] = !state.favorites[id];
       saveState();
-      showToast(state.favorites[id] ? '⭐ Salvat la favorite' : 'Scos din favorite');
+      showToast(state.favorites[id] ? 'Salvat la favorite' : 'Scos din favorite');
     } else if (action === 'visited') {
       state.visited[id] = !state.visited[id];
       saveState();
-      showToast(state.visited[id] ? '✓ Vizitat (mutat la final)' : 'Demarcat ca vizitat');
+      showToast(state.visited[id] ? 'Marcat vizitat (mutat la final)' : 'Demarcat ca vizitat');
     }
 
     renderPlaces();
@@ -829,11 +850,11 @@
      8. Tab 5: Collapsible Checklist (Documente / Mașină / Daniel / Nicoleta)
      ------------------------------------------------------------------------ */
   var CHECKLIST_META = {
-    all: { label: 'Toate', placeholder: 'Adaugă în checklist (Documente)...' },
-    documente: { label: '📄 Documente', placeholder: 'Adaugă document / esențial...' },
-    masina: { label: '🚗 Mașină', placeholder: 'Adaugă pentru pregătirea mașinii...' },
-    daniel: { label: '👨 Daniel', placeholder: 'Adaugă în bagajul lui Daniel...' },
-    nicoleta: { label: '👩 Nicoleta', placeholder: 'Adaugă în bagajul Nicoletei...' }
+    all: { icon: '', label: 'Toate', placeholder: 'Adaugă în checklist (Documente)...' },
+    documente: { icon: 'file-text', label: 'Documente', placeholder: 'Adaugă document / esențial...' },
+    masina: { icon: 'car', label: 'Mașină', placeholder: 'Adaugă pentru pregătirea mașinii...' },
+    daniel: { icon: 'user', label: 'Daniel', placeholder: 'Adaugă în bagajul lui Daniel...' },
+    nicoleta: { icon: 'user', label: 'Nicoleta', placeholder: 'Adaugă în bagajul Nicoletei...' }
   };
 
   var isChecklistOpen = false;
@@ -912,7 +933,8 @@
       var key = chip.getAttribute('data-cl-tab');
       if (!CHECKLIST_META[key]) return;
       chip.classList.toggle('active', key === activeCat);
-      chip.innerHTML = CHECKLIST_META[key].label + ' <span class="chip-count">(' + stats[key].done + '/' + stats[key].total + ')</span>';
+      var iconPart = CHECKLIST_META[key].icon ? ico(CHECKLIST_META[key].icon, 'ico-xs') + ' ' : '';
+      chip.innerHTML = iconPart + CHECKLIST_META[key].label + ' <span class="chip-count">(' + stats[key].done + '/' + stats[key].total + ')</span>';
     });
 
     if (inputEl) {
@@ -924,7 +946,7 @@
       var cat = group.category || 'masina';
       if (activeCat !== 'all' && cat !== activeCat) return;
 
-      html += '<div class="check-group-title">' + group.title + '</div>';
+      html += '<div class="check-group-title">' + ico(group.icon || 'check-square', 'ico-xs') + ' ' + group.title + '</div>';
       group.items.forEach(function (item) {
         var checked = !!state.checklist[item.id];
         html +=
@@ -944,7 +966,7 @@
     });
 
     if (visibleCustom.length > 0) {
-      html += '<div class="check-group-title">✨ Adăugate de voi</div>';
+      html += '<div class="check-group-title">' + ico('sparkles', 'ico-xs') + ' Adăugate de voi</div>';
       visibleCustom.forEach(function (item) {
         var cat = item.category || 'documente';
         var catBadge = activeCat === 'all'
@@ -956,7 +978,7 @@
           '  <span class="check-body">' +
           '    <span class="check-main">' + escapeHtml(item.text) + catBadge + '</span>' +
           '  </span>' +
-          '  <button type="button" class="check-del" data-del-custom="' + item.id + '" aria-label="Șterge">✕</button>' +
+          '  <button type="button" class="check-del" data-del-custom="' + item.id + '" aria-label="Șterge">' + ico('x', 'ico-sm') + '</button>' +
           '</div>';
       });
     }
@@ -1039,7 +1061,7 @@
       newChecklistInput.value = '';
       saveState();
       renderChecklist();
-      showToast('✓ Adăugat la ' + getCategoryShortLabel(targetCat));
+      showToast('Adăugat la ' + getCategoryShortLabel(targetCat));
     });
   }
 
@@ -1099,13 +1121,13 @@
     convRate.value = rate;
 
     if (state.convInverted) {
-      if (converterTitle) converterTitle.textContent = '💱 Calculator MDL → RON';
+      if (converterTitle) converterTitle.innerHTML = ico('arrow-left-right') + ' Calculator MDL → RON';
       if (convLeftLabel) convLeftLabel.textContent = 'MDL (Moldova)';
       if (convRightLabel) convRightLabel.textContent = 'RON (România)';
       convLeft.placeholder = '500';
       convRight.placeholder = '126.58';
     } else {
-      if (converterTitle) converterTitle.textContent = '💱 Calculator RON → MDL';
+      if (converterTitle) converterTitle.innerHTML = ico('arrow-left-right') + ' Calculator RON → MDL';
       if (convLeftLabel) convLeftLabel.textContent = 'RON (România)';
       if (convRightLabel) convRightLabel.textContent = 'MDL (Moldova)';
       convLeft.placeholder = '100';
@@ -1153,7 +1175,7 @@
         }
         saveState();
         syncConverterInputs();
-        showToast(state.convInverted ? '💱 Inversat: MDL → RON' : '💱 Normal: RON → MDL');
+        showToast(state.convInverted ? 'Inversat: MDL → RON' : 'Normal: RON → MDL');
       });
     }
   }
@@ -1299,13 +1321,13 @@
   }
 
   /* ------------------------------------------------------------------------
-     10. Settings Controls (Driving Mode, Theme, Font, Nav App, PWA, Reset All)
+     10. Settings Controls
      ------------------------------------------------------------------------ */
   function toggleDrivingMode(nextState) {
     state.drivingMode = typeof nextState === 'boolean' ? nextState : !state.drivingMode;
     saveState();
     applyPreferences();
-    showToast(state.drivingMode ? '🚗 Mod condus activat (butoane mari)' : 'Mod condus dezactivat');
+    showToast(state.drivingMode ? 'Mod condus activat (butoane mari)' : 'Mod condus dezactivat');
   }
 
   if (quickDrivingBtn) {
@@ -1331,7 +1353,7 @@
       state.theme = state.theme === 'dark' ? 'light' : 'dark';
       saveState();
       applyPreferences();
-      showToast(state.theme === 'dark' ? '🌙 Mod noapte activat' : '☀️ Mod zi activat');
+      showToast(state.theme === 'dark' ? 'Mod noapte activat' : 'Mod zi activat');
     });
   }
 
@@ -1348,7 +1370,7 @@
       state.fontSize = settingLargeFont.checked ? 'large' : 'normal';
       saveState();
       applyPreferences();
-      showToast(state.fontSize === 'large' ? '🔠 Text mărit activat' : 'Text normal activat');
+      showToast(state.fontSize === 'large' ? 'Text mărit activat' : 'Text normal activat');
     });
   }
 
@@ -1409,16 +1431,16 @@
 
   function initPwa() {
     var isWebProtocol = location.protocol === 'https:' || location.protocol === 'http:';
-    var isStandalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    var isStandalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
 
     if (isStandalone && pwaStatusText) {
-      pwaStatusText.textContent = '✓ Rulată ca aplicație instalată (offline gata)';
+      pwaStatusText.textContent = 'Rulată ca aplicație instalată (offline gata)';
     }
 
     if ('serviceWorker' in navigator && isWebProtocol) {
       navigator.serviceWorker.register('./sw.js').then(function () {
         if (pwaStatusText && !isStandalone) {
-          pwaStatusText.textContent = '✓ Cache offline activ! Pe iPhone: Share → Adaugă la ecranul principal.';
+          pwaStatusText.textContent = 'Cache offline activ! Pe iPhone: Share → Adaugă la ecranul principal.';
         }
       }).catch(function () {
         if (pwaStatusText) {
@@ -1436,7 +1458,7 @@
         pwaInstallBtn.style.display = 'inline-flex';
       }
       if (pwaStatusText) {
-        pwaStatusText.textContent = '✓ Gata de instalat ca aplicație offline pe telefon!';
+        pwaStatusText.textContent = 'Gata de instalat ca aplicație offline pe telefon!';
       }
     });
 
@@ -1446,7 +1468,7 @@
         deferredInstallPrompt.prompt();
         deferredInstallPrompt.userChoice.then(function (choice) {
           if (choice.outcome === 'accepted') {
-            showToast('📲 Aplicația a fost instalată!');
+            showToast('Aplicația a fost instalată!');
             pwaInstallBtn.style.display = 'none';
           }
           deferredInstallPrompt = null;
@@ -1456,7 +1478,7 @@
 
     window.addEventListener('appinstalled', function () {
       if (pwaInstallBtn) pwaInstallBtn.style.display = 'none';
-      if (pwaStatusText) pwaStatusText.textContent = '✓ Instalată pe telefon — 100% disponibilă offline!';
+      if (pwaStatusText) pwaStatusText.textContent = 'Instalată pe telefon — 100% disponibilă offline!';
     });
   }
 
