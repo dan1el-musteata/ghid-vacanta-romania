@@ -148,14 +148,14 @@ select {
   box-shadow: 0 0 40px rgba(0, 0, 0, 0.14);
 }
 
-/* Top App Bar */
+/* Top App Bar — safe breathing room below iPhone notch / Dynamic Island */
 .topbar {
   position: sticky;
   top: 0;
   z-index: 60;
-  height: calc(var(--topbar-height) + var(--safe-top));
-  padding: var(--safe-top) 14px 0;
-  background: rgba(255, 255, 255, 0.88);
+  min-height: 60px;
+  padding: calc(var(--safe-top) + 18px) 14px 12px;
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border);
@@ -293,7 +293,7 @@ body.driving-mode .driving-bar {
 
 .driving-actions {
   display: grid;
-  grid-template-columns: 1.25fr 1fr 1fr;
+  grid-template-columns: 1.25fr 1fr;
   gap: 8px;
 }
 
@@ -577,6 +577,13 @@ body.driving-mode .tab-btn span {
   border-radius: 11px;
 }
 
+.btn-xs {
+  min-height: 34px;
+  padding: 6px 11px;
+  font-size: 12.5px;
+  border-radius: 10px;
+}
+
 .btn-primary {
   background: var(--primary);
   color: #ffffff;
@@ -822,7 +829,70 @@ body.driving-mode .tab-btn span {
 .place-card.is-warning { border: 1.5px solid var(--danger); }
 .place-card.is-visited {
   border-color: var(--primary);
-  background: linear-gradient(0deg, var(--surface), var(--surface));
+  opacity: 0.78;
+}
+
+.form-title {
+  font-size: 14.5px;
+  font-weight: 800;
+  margin-bottom: 9px;
+}
+
+/* Collapsible Checklist Accordion */
+.checklist-accordion {
+  padding: 14px;
+}
+
+.accordion-trigger {
+  width: 100%;
+  background: transparent;
+  border: none;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.accordion-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.accordion-title {
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.accordion-sub {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.accordion-chevron {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease, background 0.15s ease;
+}
+
+.checklist-accordion.is-open .accordion-chevron {
+  transform: rotate(180deg);
+  background: var(--primary-soft);
 }
 
 .place-top {
@@ -1224,17 +1294,23 @@ body.dark .border-option.selected {
 }
 
 .conv-swap {
-  height: 42px;
-  width: 36px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--surface-alt);
+  height: 44px;
+  width: 44px;
+  border-radius: 12px;
+  border: 1.5px solid var(--primary);
+  background: var(--primary-soft);
   color: var(--primary);
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  font-size: 15px;
+  font-size: 18px;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.conv-swap:active {
+  transform: scale(0.92) rotate(180deg);
 }
 
 .rate-row {

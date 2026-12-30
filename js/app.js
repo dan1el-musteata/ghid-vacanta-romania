@@ -19,14 +19,18 @@
     selectedBorder: 'sculeni',
     day2Variant: 'A',
     placesFilter: 'all',
+    foodTab: 'recommended',
     checklistTab: 'all',
     favorites: {},
     visited: {},
     checklist: {},
     customChecklist: [],
+    customPlaces: [],
+    customRestaurants: [],
     notes: '',
     exchangeRate: 3.95,
-    lastRonAmount: '100'
+    convInverted: false,
+    lastConvInput: '100'
   };
 
   /* ------------------------------------------------------------------------
@@ -53,7 +57,9 @@
       favorites: Object.assign({}, saved.favorites),
       visited: Object.assign({}, saved.visited),
       checklist: Object.assign({}, saved.checklist),
-      customChecklist: Array.isArray(saved.customChecklist) ? saved.customChecklist : []
+      customChecklist: Array.isArray(saved.customChecklist) ? saved.customChecklist : [],
+      customPlaces: Array.isArray(saved.customPlaces) ? saved.customPlaces : [],
+      customRestaurants: Array.isArray(saved.customRestaurants) ? saved.customRestaurants : []
     });
   }
 
@@ -246,10 +252,16 @@
       heroNavBtn.textContent = getNavLabel('🧭 Spre Gemenea', '🚙 Waze Gemenea');
     }
 
+    var heroWazeBtn = document.getElementById('heroWazeBtn');
+    if (heroWazeBtn) {
+      heroWazeBtn.href = state.navApp === 'waze' ? border.mapsUrl : acc.wazeUrl;
+      heroWazeBtn.textContent = state.navApp === 'waze' ? '🗺️ Google Maps' : '🚙 Waze cazare';
+    }
+
     var drivingNavBtn = document.getElementById('drivingNavBtn');
     if (drivingNavBtn) {
       drivingNavBtn.href = getNavLink(border.mapsUrl, acc.wazeUrl);
-      drivingNavBtn.textContent = getNavLabel('🧭 Cazare', '🚙 Waze');
+      drivingNavBtn.textContent = getNavLabel('🧭 Spre cazare', '🚙 Waze cazare');
     }
 
     var cazareNavBtn = document.getElementById('cazareNavBtn');
@@ -435,9 +447,61 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. Tab 3 & Tab 4: Place & Restaurant Card Renderer (Fav / Visited / Maps / Waze / Call)
+     7. Tab 3 & Tab 4: Place & Restaurant Cards (Custom Add, Visited at Bottom, No Call Btns)
      ------------------------------------------------------------------------ */
-  function buildPlaceCardHtml(item, isRestaurant) {
+  function buildCustomNavLinks(name, locationText) {
+    var raw = (locationText || '').trim();
+    var isUrl = /^https?:\/\//i.test(raw);
+    var query = encodeURIComponent(isUrl ? name + ' Bucovina' : (raw ? name + ', ' + raw : name + ', Bucovina, Romania'));
+    return {
+      mapsDir: isUrl ? raw : 'https://www.google.com/maps/search/?api=1&query=' + query,
+      wazeUrl: 'https://waze.com/ul?q=' + query + '&navigate=yes'
+    };
+  }
+
+  function mapCustomPlaceToItem(cp) {
+    var links = buildCustomNavLinks(cp.name, cp.location);
+    var catTag = cp.category === 'home'
+      ? { text: '🏠 6 ian. (Spre casă)', cls: 'tag-blue' }
+      : { text: '🌲 4–5 ian. (Zonă)', cls: 'tag-green' };
+    return {
+      id: cp.id,
+      category: cp.category || 'nearby',
+      isCustom: true,
+      icon: '📌',
+      name: escapeHtml(cp.name),
+      distance: 'Adăugat de tine',
+      direction: cp.location && !/^https?:\/\//i.test(cp.location.trim())
+        ? escapeHtml(cp.location.trim())
+        : 'Locație personalizată',
+      description: cp.note ? escapeHtml(cp.note) : 'Locație adăugată manual în ghidul vostru.',
+      meta: '✨ Salvat local în telefon',
+      tags: [{ text: '✨ Adăugat', cls: 'tag-purple' }, catTag],
+      mapsDir: links.mapsDir,
+      wazeUrl: links.wazeUrl
+    };
+  }
+
+  function mapCustomFoodToItem(cf) {
+    var links = buildCustomNavLinks(cf.name, cf.location);
+    return {
+      id: cf.id,
+      isCustom: true,
+      icon: '🍴',
+      name: escapeHtml(cf.name),
+      distance: 'Adăugat de tine',
+      direction: cf.location && !/^https?:\/\//i.test(cf.location.trim())
+        ? escapeHtml(cf.location.trim())
+        : 'Loc de mâncat adăugat',
+      description: cf.note ? escapeHtml(cf.note) : 'Restaurant / cafenea adăugată manual în lista voastră.',
+      meta: '✨ Salvat local în telefon',
+      tags: [{ text: '✨ Adăugat', cls: 'tag-purple' }],
+      mapsDir: links.mapsDir,
+      wazeUrl: links.wazeUrl
+    };
+  }
+
+  function buildPlaceCardHtml(item, customType) {
     var isFav = !!state.favorites[item.id];
     var isVisited = !!state.visited[item.id];
 
@@ -454,28 +518,16 @@
       tagsHtml = '<span class="tag tag-green">✓ Vizitat</span>' + tagsHtml;
     }
 
-    var wazeHref = getWazeUrl(item.lat, item.lng);
+    var wazeHref = item.wazeUrl || getWazeUrl(item.lat, item.lng);
     var primaryHref = getNavLink(item.mapsDir, wazeHref);
     var primaryLabel = getNavLabel('🧭 Traseu Maps', '🚙 Waze');
     var altHref = state.navApp === 'waze' ? item.mapsDir : wazeHref;
     var altLabel = state.navApp === 'waze' ? '🗺️ Maps' : '🚙 Waze';
     var altCls = state.navApp === 'waze' ? 'btn-soft' : 'btn-waze';
 
-    var actionButtons = '';
-    if (item.phone) {
-      actionButtons =
-        '<div class="btn-row-3">' +
-        '  <a class="btn btn-primary btn-sm" target="_blank" rel="noopener" href="' + primaryHref + '">' + primaryLabel + '</a>' +
-        '  <a class="btn ' + altCls + ' btn-sm" target="_blank" rel="noopener" href="' + altHref + '">' + altLabel + '</a>' +
-        '  <a class="btn btn-soft btn-sm" href="tel:' + item.phone + '" aria-label="Sună" title="' + (isRestaurant ? 'Sună pentru rezervare' : 'Sună') + '">📞</a>' +
-        '</div>';
-    } else {
-      actionButtons =
-        '<div class="btn-row">' +
-        '  <a class="btn btn-primary btn-sm" target="_blank" rel="noopener" href="' + primaryHref + '">' + primaryLabel + '</a>' +
-        '  <a class="btn ' + altCls + ' btn-sm" target="_blank" rel="noopener" href="' + altHref + '">' + altLabel + '</a>' +
-        '</div>';
-    }
+    var deleteBtnHtml = item.isCustom
+      ? '<button type="button" class="mini-toggle" data-delete-custom="' + customType + '" data-id="' + item.id + '" aria-label="Șterge" title="Șterge" style="color:var(--danger);">🗑️</button>'
+      : '';
 
     return (
       '<article class="' + cardClasses.join(' ') + '" data-item-id="' + item.id + '">' +
@@ -485,6 +537,7 @@
       '    <div class="place-quick-actions">' +
       '      <button type="button" class="mini-toggle ' + (isFav ? 'fav-active' : '') + '" data-action="fav" data-id="' + item.id + '" aria-label="Salvează la favorite" title="Favorit">' + (isFav ? '★' : '☆') + '</button>' +
       '      <button type="button" class="mini-toggle ' + (isVisited ? 'visited-active' : '') + '" data-action="visited" data-id="' + item.id + '" aria-label="Marchează ca vizitat" title="Vizitat">✓</button>' +
+      '      ' + deleteBtnHtml +
       '    </div>' +
       '  </div>' +
       '  <div class="place-submeta">' +
@@ -493,63 +546,74 @@
       '  </div>' +
       '  <p class="place-desc">' + item.description + '</p>' +
       '  <div class="place-info-bar">' + item.meta + '</div>' +
-      '  ' + actionButtons +
+      '  <div class="btn-row">' +
+      '    <a class="btn btn-primary btn-sm" target="_blank" rel="noopener" href="' + primaryHref + '">' + primaryLabel + '</a>' +
+      '    <a class="btn ' + altCls + ' btn-sm" target="_blank" rel="noopener" href="' + altHref + '">' + altLabel + '</a>' +
+      '  </div>' +
       '</article>'
     );
   }
 
   function renderPlaces() {
     var listEl = document.getElementById('placesList');
-    var summaryEl = document.getElementById('placesSummaryMeta');
     if (!listEl) return;
 
+    var customItems = state.customPlaces.map(mapCustomPlaceToItem);
+    var allPlaces = DATA.places.concat(customItems);
     var filter = state.placesFilter || 'all';
 
-    // Update filter chip counts & active state
     var counts = {
-      all: DATA.places.length,
-      nearby: DATA.places.filter(function (p) { return p.category === 'nearby'; }).length,
-      home: DATA.places.filter(function (p) { return p.category === 'home'; }).length,
-      fav: DATA.places.filter(function (p) { return !!state.favorites[p.id]; }).length,
-      visited: DATA.places.filter(function (p) { return !!state.visited[p.id]; }).length
+      all: allPlaces.length,
+      nearby: allPlaces.filter(function (p) { return p.category === 'nearby'; }).length,
+      home: allPlaces.filter(function (p) { return p.category === 'home'; }).length,
+      added: customItems.length,
+      fav: allPlaces.filter(function (p) { return !!state.favorites[p.id]; }).length,
+      visited: allPlaces.filter(function (p) { return !!state.visited[p.id]; }).length
     };
 
     var labels = {
       all: 'Toate',
       nearby: '🌲 4–5 ian.',
       home: '🏠 6 ian.',
+      added: '✨ Adăugate',
       fav: '⭐ Favorite',
       visited: '✓ Vizitate'
     };
 
     document.querySelectorAll('#placesFilterBar .chip').forEach(function (chip) {
       var f = chip.getAttribute('data-filter');
+      if (!labels[f]) return;
       chip.classList.toggle('active', f === filter);
       chip.innerHTML = labels[f] + ' <span class="chip-count">(' + counts[f] + ')</span>';
     });
 
-    var filtered = DATA.places.filter(function (p) {
+    var filtered = allPlaces.filter(function (p) {
       if (filter === 'nearby') return p.category === 'nearby';
       if (filter === 'home') return p.category === 'home';
+      if (filter === 'added') return !!p.isCustom;
       if (filter === 'fav') return !!state.favorites[p.id];
       if (filter === 'visited') return !!state.visited[p.id];
       return true;
     });
 
-    if (summaryEl) {
-      summaryEl.textContent = filtered.length + (filtered.length === 1 ? ' loc' : ' locuri');
-    }
+    // Locațiile vizitate merg automat la finalul listei
+    filtered.sort(function (a, b) {
+      var av = state.visited[a.id] ? 1 : 0;
+      var bv = state.visited[b.id] ? 1 : 0;
+      return av - bv;
+    });
 
     if (filtered.length === 0) {
-      var emptyMsg = filter === 'fav'
-        ? 'Nu ai adăugat încă locații la favorite. Apasă pe ☆ pe orice loc care vă place!'
-        : 'Nu ați marcat încă nicio locație ca vizitată. Apasă pe ✓ după ce ajungeți acolo!';
+      var emptyMsg = 'Nu există locații în această categorie.';
+      if (filter === 'fav') emptyMsg = 'Nu ai adăugat încă locații la favorite. Apasă pe ☆ pe orice loc care vă place!';
+      else if (filter === 'visited') emptyMsg = 'Nu ați marcat încă nicio locație ca vizitată. Apasă pe ✓ după ce ajungeți acolo!';
+      else if (filter === 'added') emptyMsg = 'Nu ai adăugat încă locații proprii. Apasă pe „+ Adaugă” sus!';
       listEl.innerHTML = '<div class="empty-state">' + emptyMsg + '</div>';
       return;
     }
 
     listEl.innerHTML = filtered.map(function (p) {
-      return buildPlaceCardHtml(p, false);
+      return buildPlaceCardHtml(p, 'place');
     }).join('');
   }
 
@@ -557,12 +621,39 @@
     var listEl = document.getElementById('restaurantsList');
     if (!listEl) return;
 
-    listEl.innerHTML = DATA.restaurants.map(function (r) {
-      return buildPlaceCardHtml(r, true);
+    var tab = state.foodTab === 'added' ? 'added' : 'recommended';
+    var customFoods = state.customRestaurants.map(mapCustomFoodToItem);
+
+    document.querySelectorAll('#foodTabControl .seg-btn').forEach(function (btn) {
+      var key = btn.getAttribute('data-food-tab');
+      btn.classList.toggle('active', key === tab);
+      if (key === 'recommended') {
+        btn.textContent = '⭐ Recomandate (' + DATA.restaurants.length + ')';
+      } else {
+        btn.textContent = '✨ Adăugate (' + customFoods.length + ')';
+      }
+    });
+
+    var items = tab === 'added' ? customFoods.slice() : DATA.restaurants.slice();
+
+    // Vizitate la final și aici pentru ordine curată
+    items.sort(function (a, b) {
+      var av = state.visited[a.id] ? 1 : 0;
+      var bv = state.visited[b.id] ? 1 : 0;
+      return av - bv;
+    });
+
+    if (items.length === 0) {
+      listEl.innerHTML = '<div class="empty-state">Nu ai adăugat încă restaurante sau cafenele. Apasă pe „+ Adaugă” sus!</div>';
+      return;
+    }
+
+    listEl.innerHTML = items.map(function (r) {
+      return buildPlaceCardHtml(r, 'food');
     }).join('');
   }
 
-  // Filter chips click
+  // Filter chips click (Locații)
   document.querySelectorAll('#placesFilterBar .chip').forEach(function (chip) {
     chip.addEventListener('click', function () {
       state.placesFilter = chip.getAttribute('data-filter');
@@ -571,8 +662,145 @@
     });
   });
 
-  // Delegated click for Favorite & Visited buttons
+  // Food tabs click (Recomandate / Adăugate)
+  document.querySelectorAll('#foodTabControl .seg-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.foodTab = btn.getAttribute('data-food-tab');
+      saveState();
+      renderRestaurants();
+    });
+  });
+
+  // Add Place Form
+  var addPlaceForm = document.getElementById('addPlaceForm');
+  var toggleAddPlaceBtn = document.getElementById('toggleAddPlaceBtn');
+  var cancelAddPlaceBtn = document.getElementById('cancelAddPlaceBtn');
+  var newPlaceCategory = 'nearby';
+
+  if (toggleAddPlaceBtn && addPlaceForm) {
+    toggleAddPlaceBtn.addEventListener('click', function () {
+      var isOpen = addPlaceForm.style.display !== 'none';
+      addPlaceForm.style.display = isOpen ? 'none' : 'block';
+      if (!isOpen) {
+        var inp = document.getElementById('newPlaceName');
+        if (inp) inp.focus();
+      }
+    });
+  }
+
+  if (cancelAddPlaceBtn && addPlaceForm) {
+    cancelAddPlaceBtn.addEventListener('click', function () {
+      addPlaceForm.style.display = 'none';
+    });
+  }
+
+  document.querySelectorAll('#newPlaceCatControl .seg-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      newPlaceCategory = btn.getAttribute('data-new-cat');
+      document.querySelectorAll('#newPlaceCatControl .seg-btn').forEach(function (b) {
+        b.classList.toggle('active', b === btn);
+      });
+    });
+  });
+
+  if (addPlaceForm) {
+    addPlaceForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var nameEl = document.getElementById('newPlaceName');
+      var locEl = document.getElementById('newPlaceLocation');
+      var noteEl = document.getElementById('newPlaceNote');
+      var name = nameEl ? nameEl.value.trim() : '';
+      if (!name) return;
+
+      state.customPlaces.unshift({
+        id: 'cplace_' + Date.now(),
+        category: newPlaceCategory,
+        name: name,
+        location: locEl ? locEl.value.trim() : '',
+        note: noteEl ? noteEl.value.trim() : ''
+      });
+      if (nameEl) nameEl.value = '';
+      if (locEl) locEl.value = '';
+      if (noteEl) noteEl.value = '';
+      addPlaceForm.style.display = 'none';
+      saveState();
+      renderPlaces();
+      showToast('📌 Locație adăugată!');
+    });
+  }
+
+  // Add Food Form
+  var addFoodForm = document.getElementById('addFoodForm');
+  var toggleAddFoodBtn = document.getElementById('toggleAddFoodBtn');
+  var cancelAddFoodBtn = document.getElementById('cancelAddFoodBtn');
+
+  if (toggleAddFoodBtn && addFoodForm) {
+    toggleAddFoodBtn.addEventListener('click', function () {
+      var isOpen = addFoodForm.style.display !== 'none';
+      addFoodForm.style.display = isOpen ? 'none' : 'block';
+      if (!isOpen) {
+        var inp = document.getElementById('newFoodName');
+        if (inp) inp.focus();
+      }
+    });
+  }
+
+  if (cancelAddFoodBtn && addFoodForm) {
+    cancelAddFoodBtn.addEventListener('click', function () {
+      addFoodForm.style.display = 'none';
+    });
+  }
+
+  if (addFoodForm) {
+    addFoodForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var nameEl = document.getElementById('newFoodName');
+      var locEl = document.getElementById('newFoodLocation');
+      var noteEl = document.getElementById('newFoodNote');
+      var name = nameEl ? nameEl.value.trim() : '';
+      if (!name) return;
+
+      state.customRestaurants.unshift({
+        id: 'cfood_' + Date.now(),
+        name: name,
+        location: locEl ? locEl.value.trim() : '',
+        note: noteEl ? noteEl.value.trim() : ''
+      });
+      if (nameEl) nameEl.value = '';
+      if (locEl) locEl.value = '';
+      if (noteEl) noteEl.value = '';
+      addFoodForm.style.display = 'none';
+      state.foodTab = 'added';
+      saveState();
+      renderRestaurants();
+      showToast('🍴 Adăugat la Mâncare → Adăugate!');
+    });
+  }
+
+  // Delegated click for Favorite, Visited & Delete Custom buttons
   document.addEventListener('click', function (e) {
+    var delBtn = e.target.closest('[data-delete-custom]');
+    if (delBtn) {
+      var kind = delBtn.getAttribute('data-delete-custom');
+      var delId = delBtn.getAttribute('data-id');
+      if (kind === 'place') {
+        state.customPlaces = state.customPlaces.filter(function (p) { return p.id !== delId; });
+        delete state.favorites[delId];
+        delete state.visited[delId];
+        saveState();
+        renderPlaces();
+        showToast('Locație ștearsă');
+      } else if (kind === 'food') {
+        state.customRestaurants = state.customRestaurants.filter(function (f) { return f.id !== delId; });
+        delete state.favorites[delId];
+        delete state.visited[delId];
+        saveState();
+        renderRestaurants();
+        showToast('Loc de mâncat șters');
+      }
+      return;
+    }
+
     var toggleBtn = e.target.closest('.mini-toggle[data-action]');
     if (!toggleBtn) return;
 
@@ -586,7 +814,7 @@
     } else if (action === 'visited') {
       state.visited[id] = !state.visited[id];
       saveState();
-      showToast(state.visited[id] ? '✓ Marcat ca vizitat!' : 'Demarcat ca vizitat');
+      showToast(state.visited[id] ? '✓ Vizitat (mutat la final)' : 'Demarcat ca vizitat');
     }
 
     renderPlaces();
@@ -594,16 +822,37 @@
   });
 
   /* ------------------------------------------------------------------------
-     8. Tab 5: Interactive Checklist (Daniel / Nicoleta / Mașină) + Custom Items
+     8. Tab 5: Collapsible Checklist (Documente / Mașină / Daniel / Nicoleta)
      ------------------------------------------------------------------------ */
   var CHECKLIST_META = {
-    all: { label: 'Toate', placeholder: 'Adaugă în checklist (Mașină)...' },
+    all: { label: 'Toate', placeholder: 'Adaugă în checklist (Documente)...' },
+    documente: { label: '📄 Documente', placeholder: 'Adaugă document / esențial...' },
+    masina: { label: '🚗 Mașină', placeholder: 'Adaugă pentru pregătirea mașinii...' },
     daniel: { label: '👨 Daniel', placeholder: 'Adaugă în bagajul lui Daniel...' },
-    nicoleta: { label: '👩 Nicoleta', placeholder: 'Adaugă în bagajul Nicoletei...' },
-    masina: { label: '🚗 Mașină', placeholder: 'Adaugă pentru Mașină & Acte...' }
+    nicoleta: { label: '👩 Nicoleta', placeholder: 'Adaugă în bagajul Nicoletei...' }
   };
 
+  var isChecklistOpen = false;
+  var checklistAccordion = document.getElementById('checklistAccordion');
+  var checklistToggleBtn = document.getElementById('checklistToggleBtn');
+  var checklistBody = document.getElementById('checklistBody');
+
+  function setChecklistOpen(open) {
+    isChecklistOpen = !!open;
+    if (checklistAccordion) checklistAccordion.classList.toggle('is-open', isChecklistOpen);
+    if (checklistToggleBtn) checklistToggleBtn.setAttribute('aria-expanded', isChecklistOpen ? 'true' : 'false');
+    if (checklistBody) checklistBody.style.display = isChecklistOpen ? 'block' : 'none';
+    renderChecklist();
+  }
+
+  if (checklistToggleBtn) {
+    checklistToggleBtn.addEventListener('click', function () {
+      setChecklistOpen(!isChecklistOpen);
+    });
+  }
+
   function getCategoryShortLabel(cat) {
+    if (cat === 'documente') return 'Documente';
     if (cat === 'daniel') return 'Daniel';
     if (cat === 'nicoleta') return 'Nicoleta';
     return 'Mașină';
@@ -614,6 +863,7 @@
     var progressText = document.getElementById('checklistProgressText');
     var progressPercent = document.getElementById('checklistPercent');
     var progressFill = document.getElementById('checklistProgressFill');
+    var summarySub = document.getElementById('checklistSummarySub');
     var tabBadge = document.getElementById('checklistTabBadge');
     var inputEl = document.getElementById('newChecklistInput');
     if (!container) return;
@@ -621,16 +871,17 @@
     var activeCat = state.checklistTab || 'all';
     if (!CHECKLIST_META[activeCat]) activeCat = 'all';
 
-    // Calcul totaluri pe categorii + global
     var stats = {
       all: { done: 0, total: 0 },
+      documente: { done: 0, total: 0 },
+      masina: { done: 0, total: 0 },
       daniel: { done: 0, total: 0 },
-      nicoleta: { done: 0, total: 0 },
-      masina: { done: 0, total: 0 }
+      nicoleta: { done: 0, total: 0 }
     };
 
     DATA.checklistGroups.forEach(function (group) {
       var cat = group.category || 'masina';
+      if (!stats[cat]) cat = 'masina';
       group.items.forEach(function (item) {
         var checked = !!state.checklist[item.id];
         stats.all.total++;
@@ -643,8 +894,8 @@
     });
 
     state.customChecklist.forEach(function (item) {
-      var cat = item.category || 'masina';
-      if (!stats[cat]) cat = 'masina';
+      var cat = item.category || 'documente';
+      if (!stats[cat]) cat = 'documente';
       stats.all.total++;
       stats[cat].total++;
       if (item.done) {
@@ -653,9 +904,9 @@
       }
     });
 
-    // Actualizare chip-uri filtru checklist
     document.querySelectorAll('#checklistFilterBar .chip').forEach(function (chip) {
       var key = chip.getAttribute('data-cl-tab');
+      if (!CHECKLIST_META[key]) return;
       chip.classList.toggle('active', key === activeCat);
       chip.innerHTML = CHECKLIST_META[key].label + ' <span class="chip-count">(' + stats[key].done + '/' + stats[key].total + ')</span>';
     });
@@ -664,7 +915,6 @@
       inputEl.placeholder = CHECKLIST_META[activeCat].placeholder;
     }
 
-    // Randare grupuri vizibile
     var html = '';
     DATA.checklistGroups.forEach(function (group) {
       var cat = group.category || 'masina';
@@ -685,14 +935,14 @@
     });
 
     var visibleCustom = state.customChecklist.filter(function (item) {
-      var cat = item.category || 'masina';
+      var cat = item.category || 'documente';
       return activeCat === 'all' || cat === activeCat;
     });
 
     if (visibleCustom.length > 0) {
       html += '<div class="check-group-title">✨ Adăugate de voi</div>';
       visibleCustom.forEach(function (item) {
-        var cat = item.category || 'masina';
+        var cat = item.category || 'documente';
         var catBadge = activeCat === 'all'
           ? '<span class="check-cat-tag">' + getCategoryShortLabel(cat) + '</span>'
           : '';
@@ -709,15 +959,20 @@
 
     container.innerHTML = html;
 
-    // Bara de progres pentru tab-ul curent de checklist
     var cur = stats[activeCat];
     var pct = cur.total ? Math.round((cur.done / cur.total) * 100) : 0;
+    var allPct = stats.all.total ? Math.round((stats.all.done / stats.all.total) * 100) : 0;
     var labelPrefix = activeCat === 'all' ? 'Total: ' : getCategoryShortLabel(activeCat) + ': ';
     if (progressText) progressText.textContent = labelPrefix + cur.done + ' / ' + cur.total + ' pregătite';
     if (progressPercent) progressPercent.textContent = pct + '%';
-    if (progressFill) progressFill.style.width = pct + '%';
+    if (progressFill) progressFill.style.width = (isChecklistOpen ? pct : allPct) + '%';
 
-    // Badge pe tab-ul Util arată câte elemente au rămas în total
+    if (summarySub) {
+      summarySub.textContent =
+        stats.all.done + ' / ' + stats.all.total + ' pregătite (' + allPct + '%) · ' +
+        (isChecklistOpen ? 'Apasă pentru a închide' : 'Apasă pentru a deschide');
+    }
+
     var remaining = stats.all.total - stats.all.done;
     if (tabBadge) {
       tabBadge.textContent = remaining;
@@ -770,7 +1025,7 @@
       e.preventDefault();
       var text = newChecklistInput.value.trim();
       if (!text) return;
-      var targetCat = state.checklistTab === 'all' ? 'masina' : state.checklistTab;
+      var targetCat = state.checklistTab === 'all' ? 'documente' : state.checklistTab;
       state.customChecklist.push({
         id: 'custom_' + Date.now(),
         text: text,
@@ -799,7 +1054,7 @@
           }
         });
         state.customChecklist.forEach(function (i) {
-          if ((i.category || 'masina') === activeCat) i.done = false;
+          if ((i.category || 'documente') === activeCat) i.done = false;
         });
         showToast('Checklist resetat: ' + getCategoryShortLabel(activeCat));
       }
@@ -809,10 +1064,14 @@
   }
 
   /* ------------------------------------------------------------------------
-     9. Offline Currency Converter (RON <-> MDL)
+     9. Offline Currency Converter (RON <-> MDL cu inversare)
      ------------------------------------------------------------------------ */
-  var convRon = document.getElementById('convRon');
-  var convMdl = document.getElementById('convMdl');
+  var convLeft = document.getElementById('convLeft');
+  var convRight = document.getElementById('convRight');
+  var convLeftLabel = document.getElementById('convLeftLabel');
+  var convRightLabel = document.getElementById('convRightLabel');
+  var convSwapBtn = document.getElementById('convSwapBtn');
+  var converterTitle = document.getElementById('converterTitle');
   var convRate = document.getElementById('convRate');
 
   function formatMoney(num) {
@@ -820,32 +1079,54 @@
     return Number(num.toFixed(2)).toString();
   }
 
+  function convertLeftToRight(leftVal, rate) {
+    if (isNaN(leftVal)) return '';
+    return state.convInverted ? formatMoney(leftVal / rate) : formatMoney(leftVal * rate);
+  }
+
+  function convertRightToLeft(rightVal, rate) {
+    if (isNaN(rightVal)) return '';
+    return state.convInverted ? formatMoney(rightVal * rate) : formatMoney(rightVal / rate);
+  }
+
   function syncConverterInputs() {
-    if (!convRon || !convMdl || !convRate) return;
-    convRate.value = state.exchangeRate || 3.95;
-    convRon.value = state.lastRonAmount || '100';
-    var startRon = parseFloat(convRon.value);
-    var rate = parseFloat(convRate.value) || 3.95;
-    convMdl.value = isNaN(startRon) ? '' : formatMoney(startRon * rate);
+    if (!convLeft || !convRight || !convRate) return;
+    var rate = parseFloat(state.exchangeRate) || 3.95;
+    convRate.value = rate;
+
+    if (state.convInverted) {
+      if (converterTitle) converterTitle.textContent = '💱 Calculator MDL → RON';
+      if (convLeftLabel) convLeftLabel.textContent = 'MDL (Moldova)';
+      if (convRightLabel) convRightLabel.textContent = 'RON (România)';
+      convLeft.placeholder = '500';
+      convRight.placeholder = '126.58';
+    } else {
+      if (converterTitle) converterTitle.textContent = '💱 Calculator RON → MDL';
+      if (convLeftLabel) convLeftLabel.textContent = 'RON (România)';
+      if (convRightLabel) convRightLabel.textContent = 'MDL (Moldova)';
+      convLeft.placeholder = '100';
+      convRight.placeholder = '395';
+    }
+
+    convLeft.value = state.lastConvInput !== undefined ? state.lastConvInput : '100';
+    convRight.value = convertLeftToRight(parseFloat(convLeft.value), rate);
   }
 
   function initConverter() {
-    if (!convRon || !convMdl || !convRate) return;
+    if (!convLeft || !convRight || !convRate) return;
     syncConverterInputs();
 
-    convRon.addEventListener('input', function () {
-      var val = parseFloat(convRon.value);
+    convLeft.addEventListener('input', function () {
       var r = parseFloat(convRate.value) || 3.95;
-      state.lastRonAmount = convRon.value;
-      convMdl.value = isNaN(val) ? '' : formatMoney(val * r);
+      state.lastConvInput = convLeft.value;
+      convRight.value = convertLeftToRight(parseFloat(convLeft.value), r);
       saveState();
     });
 
-    convMdl.addEventListener('input', function () {
-      var val = parseFloat(convMdl.value);
+    convRight.addEventListener('input', function () {
       var r = parseFloat(convRate.value) || 3.95;
-      convRon.value = isNaN(val) ? '' : formatMoney(val / r);
-      state.lastRonAmount = convRon.value;
+      convLeft.value = convertRightToLeft(parseFloat(convRight.value), r);
+      state.lastConvInput = convLeft.value;
       saveState();
     });
 
@@ -853,11 +1134,23 @@
       var r = parseFloat(convRate.value);
       if (!isNaN(r) && r > 0) {
         state.exchangeRate = r;
-        var ronVal = parseFloat(convRon.value);
-        if (!isNaN(ronVal)) convMdl.value = formatMoney(ronVal * r);
+        convRight.value = convertLeftToRight(parseFloat(convLeft.value), r);
         saveState();
       }
     });
+
+    if (convSwapBtn) {
+      convSwapBtn.addEventListener('click', function () {
+        var prevRight = convRight.value;
+        state.convInverted = !state.convInverted;
+        if (prevRight !== '') {
+          state.lastConvInput = prevRight;
+        }
+        saveState();
+        syncConverterInputs();
+        showToast(state.convInverted ? '💱 Inversat: MDL → RON' : '💱 Normal: RON → MDL');
+      });
+    }
   }
 
   /* ------------------------------------------------------------------------
@@ -941,9 +1234,12 @@
         favorites: {},
         visited: {},
         checklist: {},
-        customChecklist: []
+        customChecklist: [],
+        customPlaces: [],
+        customRestaurants: []
       });
       if (tripNotesEl) tripNotesEl.value = '';
+      setChecklistOpen(false);
       applyPreferences();
       renderDay2Variant();
       renderDirectionView();

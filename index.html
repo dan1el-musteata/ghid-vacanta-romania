@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#144d3c" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Bucovina" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
@@ -29,11 +29,6 @@
         <button class="icon-btn" id="quickDrivingBtn" type="button" aria-label="Mod condus" title="Mod condus (butoane mari)">
           🚗
         </button>
-        <a class="icon-btn" id="quickCallBtn" href="tel:+40744590069" aria-label="Sună cazarea" title="Sună cazarea">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-          </svg>
-        </a>
         <button class="icon-btn" id="quickThemeBtn" type="button" aria-label="Schimbă tema" title="Mod zi / noapte">
           🌙
         </button>
@@ -47,9 +42,8 @@
         <button type="button" class="driving-exit-btn" id="exitDrivingBtn">Ieși ✕</button>
       </div>
       <div class="driving-actions">
-        <a class="btn btn-accent" id="drivingNavBtn" target="_blank" rel="noopener" href="#">🧭 Cazare</a>
-        <a class="btn btn-primary" href="tel:+40744590069">📞 Sună</a>
-        <button type="button" class="btn btn-soft" data-jump-tab="drum">📹 Vămi</button>
+        <a class="btn btn-accent" id="drivingNavBtn" target="_blank" rel="noopener" href="#">🧭 Spre cazare</a>
+        <button type="button" class="btn btn-soft" data-jump-tab="drum">📹 Vămi live</button>
       </div>
     </div>
 
@@ -85,10 +79,10 @@
 
           <div class="hero-actions">
             <a class="btn btn-accent" id="heroNavBtn" target="_blank" rel="noopener" href="#">
-              🧭 Spre cazare
+              🧭 Spre Gemenea
             </a>
-            <a class="btn btn-glass" href="tel:+40744590069">
-              📞 Sună gazda
+            <a class="btn btn-glass" id="heroWazeBtn" target="_blank" rel="noopener" href="#">
+              🚙 Waze cazare
             </a>
           </div>
         </div>
@@ -294,18 +288,34 @@
       </section>
 
       <!-- ================================================================
-           TAB 3: LOCAȚII (Împrejurimi, Spre casă, Favorite, Vizitate)
+           TAB 3: LOCAȚII (Împrejurimi, Spre casă, Favorite, Vizitate, Adăugate)
            ================================================================ -->
       <section class="tab-panel" id="tab-locatii" data-panel="locatii">
         <div class="section-head">
           <h2 class="section-title">🌲 Locații &amp; Obiective</h2>
-          <span class="section-meta" id="placesSummaryMeta">11 locuri</span>
+          <button type="button" class="btn btn-primary btn-xs" id="toggleAddPlaceBtn">+ Adaugă</button>
         </div>
+
+        <form class="card add-place-form" id="addPlaceForm" style="display:none;">
+          <div class="form-title">➕ Adaugă o locație nouă</div>
+          <input type="text" id="newPlaceName" class="input-field" placeholder="Nume locație (ex: Mănăstirea Sucevița)" required />
+          <div class="segmented" id="newPlaceCatControl" style="margin:8px 0;">
+            <button type="button" class="seg-btn active" data-new-cat="nearby">🌲 4–5 ian. (Zonă)</button>
+            <button type="button" class="seg-btn" data-new-cat="home">🏠 6 ian. (Spre casă)</button>
+          </div>
+          <input type="text" id="newPlaceLocation" class="input-field" placeholder="Adresă, localitate sau link Google Maps (opțional)" />
+          <input type="text" id="newPlaceNote" class="input-field" placeholder="Scurtă notiță / program (opțional)" style="margin-top:8px;" />
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary btn-sm">✓ Salvează</button>
+            <button type="button" class="btn btn-soft btn-sm" id="cancelAddPlaceBtn">Anulează</button>
+          </div>
+        </form>
 
         <div class="chips-scroll" id="placesFilterBar" role="tablist" aria-label="Filtrează locații">
           <button type="button" class="chip active" data-filter="all">Toate</button>
           <button type="button" class="chip" data-filter="nearby">🌲 4–5 ian.</button>
           <button type="button" class="chip" data-filter="home">🏠 6 ian.</button>
+          <button type="button" class="chip" data-filter="added">✨ Adăugate</button>
           <button type="button" class="chip" data-filter="fav">⭐ Favorite</button>
           <button type="button" class="chip" data-filter="visited">✓ Vizitate</button>
         </div>
@@ -314,13 +324,29 @@
       </section>
 
       <!-- ================================================================
-           TAB 4: MÂNCARE (Restaurante, Cafenele, Specialități Bucovina)
+           TAB 4: MÂNCARE (Recomandate / Adăugate + Specialități Bucovina)
            ================================================================ -->
       <section class="tab-panel" id="tab-mancare" data-panel="mancare">
         <div class="section-head">
           <h2 class="section-title">🍽️ Unde mâncați bine</h2>
-          <span class="section-meta">4 recomandări</span>
+          <button type="button" class="btn btn-primary btn-xs" id="toggleAddFoodBtn">+ Adaugă</button>
         </div>
+
+        <div class="segmented" id="foodTabControl">
+          <button type="button" class="seg-btn active" data-food-tab="recommended">⭐ Recomandate</button>
+          <button type="button" class="seg-btn" data-food-tab="added">✨ Adăugate</button>
+        </div>
+
+        <form class="card add-place-form" id="addFoodForm" style="display:none;">
+          <div class="form-title">➕ Adaugă restaurant / cafenea</div>
+          <input type="text" id="newFoodName" class="input-field" placeholder="Nume loc (ex: Cofetăria / Pizzeria ...)" required />
+          <input type="text" id="newFoodLocation" class="input-field" placeholder="Localitate, adresă sau link Google Maps (opțional)" style="margin-top:8px;" />
+          <input type="text" id="newFoodNote" class="input-field" placeholder="Ce vrei să încerci / program (opțional)" style="margin-top:8px;" />
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary btn-sm">✓ Salvează</button>
+            <button type="button" class="btn btn-soft btn-sm" id="cancelAddFoodBtn">Anulează</button>
+          </div>
+        </form>
 
         <div id="restaurantsList"></div>
 
@@ -354,61 +380,74 @@
       </section>
 
       <!-- ================================================================
-           TAB 5: UTIL (Checklist, Calculator RON/MDL, Urgențe, Setări)
+           TAB 5: UTIL (Checklist pliabil, Calculator RON↔MDL, Contacte, Setări)
            ================================================================ -->
       <section class="tab-panel" id="tab-util" data-panel="util">
-        <!-- Checklist -->
-        <div class="section-head">
-          <h2 class="section-title">✅ Checklist plecare</h2>
-          <button type="button" class="text-link" id="resetChecklistBtn">Resetează</button>
-        </div>
+        <!-- Checklist (închis implicit, se deschide la click) -->
+        <div class="card checklist-accordion" id="checklistAccordion">
+          <button type="button" class="accordion-trigger" id="checklistToggleBtn" aria-expanded="false">
+            <div class="accordion-left">
+              <span class="accordion-title">✅ Checklist plecare</span>
+              <span class="accordion-sub" id="checklistSummarySub">0 / 25 pregătite · Apasă pentru a deschide</span>
+            </div>
+            <span class="accordion-chevron" id="checklistChevron" aria-hidden="true">▾</span>
+          </button>
 
-        <div class="chips-scroll" id="checklistFilterBar" role="tablist" aria-label="Categorii checklist">
-          <button type="button" class="chip active" data-cl-tab="all">Toate</button>
-          <button type="button" class="chip" data-cl-tab="daniel">👨 Daniel</button>
-          <button type="button" class="chip" data-cl-tab="nicoleta">👩 Nicoleta</button>
-          <button type="button" class="chip" data-cl-tab="masina">🚗 Mașină</button>
-        </div>
-
-        <div class="card">
-          <div class="progress-header">
-            <span id="checklistProgressText">0 / 24 pregătite</span>
-            <span id="checklistPercent">0%</span>
-          </div>
-          <div class="progress-bar">
+          <div class="progress-bar" style="margin:10px 0 0;">
             <div class="progress-fill" id="checklistProgressFill"></div>
           </div>
 
-          <div id="checklistContainer"></div>
+          <div class="accordion-body" id="checklistBody" style="display:none;">
+            <div class="chips-scroll" id="checklistFilterBar" role="tablist" aria-label="Categorii checklist" style="margin-top:12px;">
+              <button type="button" class="chip active" data-cl-tab="all">Toate</button>
+              <button type="button" class="chip" data-cl-tab="documente">📄 Documente</button>
+              <button type="button" class="chip" data-cl-tab="masina">🚗 Mașină</button>
+              <button type="button" class="chip" data-cl-tab="daniel">👨 Daniel</button>
+              <button type="button" class="chip" data-cl-tab="nicoleta">👩 Nicoleta</button>
+            </div>
 
-          <form class="add-item-form" id="addChecklistForm">
-            <input
-              type="text"
-              id="newChecklistInput"
-              class="input-field"
-              placeholder="Adaugă în checklist..."
-              autocomplete="off"
-            />
-            <button type="submit" class="btn btn-primary btn-sm" style="flex-shrink:0;">+ Adaugă</button>
-          </form>
+            <div class="progress-header" style="margin-top:4px;">
+              <span id="checklistProgressText">Total: 0 / 25 pregătite</span>
+              <span id="checklistPercent">0%</span>
+            </div>
+
+            <div id="checklistContainer"></div>
+
+            <form class="add-item-form" id="addChecklistForm">
+              <input
+                type="text"
+                id="newChecklistInput"
+                class="input-field"
+                placeholder="Adaugă în checklist..."
+                autocomplete="off"
+              />
+              <button type="submit" class="btn btn-primary btn-sm" style="flex-shrink:0;">+ Adaugă</button>
+            </form>
+
+            <div style="margin-top:10px;">
+              <button type="button" class="btn btn-danger-soft btn-sm btn-full" id="resetChecklistBtn">
+                ↺ Resetează lista curentă
+              </button>
+            </div>
+          </div>
         </div>
 
-        <!-- Calculator Offline RON <-> MDL -->
+        <!-- Calculator Offline RON <-> MDL (inversabil) -->
         <div class="section-head">
-          <h2 class="section-title">💱 Calculator rapid RON ↔ MDL</h2>
+          <h2 class="section-title" id="converterTitle">💱 Calculator RON → MDL</h2>
           <span class="section-meta">Offline</span>
         </div>
 
         <div class="card">
           <div class="converter-grid">
             <div class="conv-field">
-              <label for="convRon">RON (România)</label>
-              <input type="number" inputmode="decimal" id="convRon" class="input-field" placeholder="100" />
+              <label for="convLeft" id="convLeftLabel">RON (România)</label>
+              <input type="number" inputmode="decimal" id="convLeft" class="input-field" placeholder="100" />
             </div>
-            <div class="conv-swap" aria-hidden="true">⇄</div>
+            <button type="button" class="conv-swap" id="convSwapBtn" aria-label="Inversează moneda" title="Inversează RON ↔ MDL">⇄</button>
             <div class="conv-field">
-              <label for="convMdl">MDL (Moldova)</label>
-              <input type="number" inputmode="decimal" id="convMdl" class="input-field" placeholder="395" />
+              <label for="convRight" id="convRightLabel">MDL (Moldova)</label>
+              <input type="number" inputmode="decimal" id="convRight" class="input-field" placeholder="395" />
             </div>
           </div>
           <div class="rate-row">
@@ -420,19 +459,18 @@
           </div>
         </div>
 
-        <!-- Contacte & Urgențe -->
+        <!-- Contacte (doar 112 și Cazare) -->
         <div class="section-head">
-          <h2 class="section-title">🆘 Contacte rapide</h2>
+          <h2 class="section-title">📞 Contacte</h2>
         </div>
         <div class="card">
           <div class="btn-row" style="margin-top:0;">
-            <a class="btn btn-danger-soft btn-sm" href="tel:112">🚨 Urgențe RO (112)</a>
+            <a class="btn btn-danger-soft btn-sm" href="tel:112">🚨 112 (Urgențe RO)</a>
             <a class="btn btn-primary btn-sm" href="tel:+40744590069">🏡 Cazare Gemenea</a>
           </div>
-          <div class="btn-row">
-            <a class="btn btn-soft btn-sm" href="tel:+40755085618">🚂 Mocănița Huțulca</a>
-            <a class="btn btn-soft btn-sm" href="tel:+40742772505">🎿 Pârtia Șoimul</a>
-          </div>
+          <p class="muted-text" style="margin:8px 0 0; text-align:center;">
+            La Căsuțe-n Bucovina: <strong>+40 744 590 069</strong>
+          </p>
         </div>
 
         <!-- Setări aplicație (salvate în localStorage) -->

@@ -333,14 +333,17 @@ window.GUIDE_DATA = {
 
   checklistGroups: [
     {
-      category: 'masina',
-      title: '📄 Acte & Taxe',
+      category: 'documente',
+      title: '📄 Documente & strict necesare',
       items: [
         { id: 'doc-pass', text: 'Pașapoarte / Buletine valabile + Permis de conducere', sub: 'Pentru Daniel & Nicoleta' },
-        { id: 'doc-car', text: 'Certificat de înmatriculare + Revizie tehnică valabilă', sub: '' },
+        { id: 'doc-car', text: 'Certificat de înmatriculare + Revizie tehnică valabilă', sub: 'Actele originale ale mașinii' },
         { id: 'doc-green', text: 'Cartea Verde (acoperire România)', sub: 'Salvată offline pe telefon + recomandat o copie tipărită' },
         { id: 'doc-rovi', text: 'Rovinieta România (10 zile) cumpărată online', sub: 'Verifică să fie introdusă corect norma EURO din acte' },
-        { id: 'doc-maps', text: 'Hărți offline descărcate în Google Maps / Waze', sub: 'Zona Moldova + Nord-Est România (Iași – Suceava – Bucovina)' }
+        { id: 'doc-maps', text: 'Hărți offline descărcate în Google Maps / Waze', sub: 'Zona Moldova + Nord-Est România (Iași – Suceava – Bucovina)' },
+        { id: 'doc-money', text: 'Carduri bancare + cash RON (150–250 RON)', sub: 'Pentru parcări, mănăstiri sau suveniruri locale' },
+        { id: 'day-border', text: 'Verifică camerele live din vamă (Sculeni vs. Albița)', sub: 'În dimineața plecării, înainte de a ieși din Chișinău (05:30 – 06:30)' },
+        { id: 'day-host', text: 'Sună cazarea cu 1–2 ore înainte de a ajunge la Gemenea', sub: 'Confirmă check-in-ul și starea accesului pe Strada Bahnă' }
       ]
     },
     {
@@ -351,15 +354,8 @@ window.GUIDE_DATA = {
         { id: 'car-tires', text: 'Verificare presiune anvelope de iarnă (la rece)', sub: 'Important pe jante mari (18"), unde denivelările și gheața se simt mai dur' },
         { id: 'car-fluid', text: 'Lichid de parbriz rezistent la îngheț (-20°C / -30°C)', sub: 'Plus un bidon de rezervă în portbagaj pentru drumurile cu sare/mâzgă' },
         { id: 'car-winterkit', text: 'Kit de iarnă: racletă, perie zăpadă, lanțuri antiderapante', sub: 'De siguranță pentru ultimele pante spre Gemenea / Strada Bahnă' },
-        { id: 'car-safety', text: 'Trusă medicală, 2 triunghiuri reflectorizante, stingător, vestă', sub: 'Verifică termenele de valabilitate — pot fi cerute la control în RO' }
-      ]
-    },
-    {
-      category: 'masina',
-      title: '📱 În dimineața plecării (4 ianuarie)',
-      items: [
-        { id: 'day-border', text: 'Verifică camerele live din vamă (Sculeni vs. Albița)', sub: 'Înainte de a ieși din Chișinău (ora ideală: 05:30 – 06:30)' },
-        { id: 'day-host', text: 'Sună cazarea cu 1–2 ore înainte de a ajunge la Gemenea', sub: 'Confirmă check-in-ul și starea accesului pe Strada Bahnă' }
+        { id: 'car-safety', text: 'Trusă medicală, 2 triunghiuri reflectorizante, stingător, vestă', sub: 'Verifică termenele de valabilitate — pot fi cerute la control în RO' },
+        { id: 'car-charger', text: 'Încărcător auto + suport telefon pentru navigație', sub: 'Util mai ales cu GPS-ul pornit 5–6 ore' }
       ]
     },
     {
@@ -370,8 +366,7 @@ window.GUIDE_DATA = {
         { id: 'dan-boots', text: 'Bocanci / ghete impermeabile cu talpă aderentă', sub: 'Pentru Codrul Slătioara, pârtie și drumuri cu zăpadă' },
         { id: 'dan-acc', text: 'Căciulă, mănuși, fular + șosete groase', sub: 'Esențiale pentru telescaun și Mocănița seara' },
         { id: 'dan-clothes', text: 'Schimburi pentru 3 zile + haine comode pentru căsuță', sub: 'Inclusiv pijama caldă' },
-        { id: 'dan-tech', text: 'Încărcător telefon, cablu auto, baterie externă (powerbank)', sub: 'Telefonul se descarcă mai repede în frig' },
-        { id: 'dan-money', text: 'Carduri bancare + cash RON (150–250 RON)', sub: 'Pentru parcări, mănăstiri sau suveniruri' }
+        { id: 'dan-tech', text: 'Încărcător telefon, cablu + baterie externă (powerbank)', sub: 'Telefonul se descarcă mai repede în frig' }
       ]
     },
     {
