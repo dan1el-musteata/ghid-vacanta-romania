@@ -682,5 +682,42 @@ window.GUIDE_DATA = {
     { id: 'chisinau', name: 'Chișinău', subtitle: 'Plecare / Întoarcere', icon: 'home', lat: 47.0105, lng: 28.8638 },
     { id: 'iasi', name: 'Iași', subtitle: 'Palas & Vama Sculeni', icon: 'sparkles', lat: 47.1562, lng: 27.5892 },
     { id: 'gemenea', name: 'Gemenea', subtitle: 'La Căsuțe-n Bucovina', icon: 'mountain', lat: 47.4542, lng: 25.7080 }
+  ],
+
+  changelog: [
+    {
+      version: '5.7',
+      date: '31 dec. 2026',
+      title: 'Vreme live, Cheltuieli & Parcare',
+      items: [
+        'Tab nou „Cheltuieli” — urmărești ușor bugetul în MDL.',
+        'Locațiile și restaurantele sunt acum împreună în tabul „Locații”.',
+        '„Unde am parcat mașina” direct pe Acasă — salvezi locul și o notiță, iar la întoarcere ai buton „Spre mașină”.',
+        'Vreme live, strat de zăpadă, ora apusului și vizibilitate/ceață — inclusiv direct în detaliile fiecărei locații.',
+        'Pe Acasă vezi atât temperatura de acum, cât și prognoza pentru sosirea la cazare (4 ian., ~15:00).',
+        'Cursul RON ↔ MDL se actualizează automat în fiecare zi.'
+      ]
+    },
+    {
+      version: '5.6',
+      date: '30 dec. 2026',
+      title: 'Bagaj separat & filtrare mai ușoară',
+      items: [
+        'Listă nouă „De luat în vacanță” pe categorii (Mâncare, Haine speciale, Altele).',
+        'Cardurile de locații și restaurante sunt mai compacte.',
+        'Filtre mai clare și ușor de apăsat pentru locații.',
+        'Calculator de combustibil simplificat.'
+      ]
+    },
+    {
+      version: '5.5',
+      date: '30 dec. 2026',
+      title: 'Design nou, Mod condus & mod offline',
+      items: [
+        'Mod condus cu butoane mari și contrast ridicat, plus Mod noapte.',
+        'Checklist plecare organizat pe categorii (Daniel, Nicoleta, Mașină, Documente).',
+        'Funcționează și fără internet după prima deschidere pe telefon.'
+      ]
+    }
   ]
 };

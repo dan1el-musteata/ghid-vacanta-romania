@@ -12,8 +12,10 @@
     places: 'Obiective & Mâncare în Bucovina',
     expenses: 'Buget & cheltuieli vacanță (MDL)',
     packing: 'De luat & Checklist plecare',
-    tools: 'Vreme, Calculatoare, Contacte & Setări'
+    tools: 'Vreme, Calculatoare, Contacte & Setări',
+    changelog: 'Noutăți & Actualizări aplicație'
   };
+  const NON_PERSISTED_TABS = new Set(['changelog']);
 
   const topbarSubtitle = document.getElementById('topbarSubtitle');
   const backToTopBtn = document.getElementById('backToTop');
@@ -26,15 +28,18 @@
     }
 
     const resolvedTab = TAB_SUBTITLES[targetTab] ? targetTab : 'plan';
-    App.state.activeTab = resolvedTab;
-    App.saveState();
+    if (!NON_PERSISTED_TABS.has(resolvedTab)) {
+      App.state.activeTab = resolvedTab;
+      App.saveState();
+    }
 
     document.querySelectorAll('.tab-panel').forEach((panel) => {
       panel.classList.toggle('active', panel.dataset.panel === resolvedTab);
     });
 
+    const navHighlightTab = resolvedTab === 'changelog' ? 'tools' : resolvedTab;
     document.querySelectorAll('.tab-btn').forEach((btn) => {
-      const active = btn.dataset.tab === resolvedTab;
+      const active = btn.dataset.tab === navHighlightTab;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-selected', String(active));
     });

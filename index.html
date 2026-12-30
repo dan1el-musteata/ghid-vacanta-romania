@@ -792,6 +792,22 @@
             </button>
           </div>
 
+          <div class="setting-row">
+            <button type="button" class="changelog-link-btn" data-jump-tab="changelog">
+              <span class="cl-link-left">
+                <span class="cl-link-ico"><svg class="ico ico-sm"><use href="#ico-sparkles"/></svg></span>
+                <span class="cl-link-text">
+                  <strong>Noutăți &amp; Actualizări</strong>
+                  <span>Vezi ce s-a adăugat în fiecare versiune</span>
+                </span>
+              </span>
+              <span class="cl-link-right">
+                <span class="cl-ver-chip" id="changelogBtnVersion">v5.7</span>
+                <svg class="ico ico-xs cl-link-arrow"><use href="#ico-chevron-down"/></svg>
+              </span>
+            </button>
+          </div>
+
           <div class="setting-row" style="border-bottom:none; padding-top:14px;">
             <button type="button" class="btn btn-danger-soft btn-sm btn-full" id="resetAllBtn">
               <svg class="ico ico-sm"><use href="#ico-trash"/></svg> Resetează toate datele salvate
@@ -802,6 +818,23 @@
         <footer class="app-footer">
           Trip RO · Ghid offline mobil (<span id="appVersion"></span> · 4–6 ianuarie 2027) · Vacanță superbă în Bucovina!
         </footer>
+      </section>
+
+      <!-- Hidden Page: Changelog / Release Notes (accessible from Util) -->
+      <section class="tab-panel" id="tab-changelog" data-panel="changelog">
+        <div class="cl-page-head">
+          <button type="button" class="btn btn-soft btn-xs" data-jump-tab="tools">
+            <svg class="ico ico-xs cl-back-ico"><use href="#ico-chevron-down"/></svg> Înapoi la Util
+          </button>
+          <span class="cl-ver-chip" id="changelogPageVersion">v5.7</span>
+        </div>
+
+        <div class="section-head" style="margin-top:10px;">
+          <h2 class="section-title"><svg class="ico"><use href="#ico-sparkles"/></svg> Ce este nou</h2>
+          <span class="section-meta">Istoric versiuni</span>
+        </div>
+
+        <div id="changelogList"></div>
       </section>
     </main>
 

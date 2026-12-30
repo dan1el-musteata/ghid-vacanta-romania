@@ -15,6 +15,42 @@
   const settingDark = document.getElementById('settingDark');
   const settingLargeFont = document.getElementById('settingLargeFont');
   const resetAllBtn = document.getElementById('resetAllBtn');
+  const changelogList = document.getElementById('changelogList');
+  const changelogBtnVersion = document.getElementById('changelogBtnVersion');
+  const changelogPageVersion = document.getElementById('changelogPageVersion');
+
+  const renderChangelog = () => {
+    const currentVer = window.APP_VERSION || '';
+    const verLabel = currentVer ? `v${currentVer}` : '';
+    if (changelogBtnVersion && verLabel) changelogBtnVersion.textContent = verLabel;
+    if (changelogPageVersion && verLabel) changelogPageVersion.textContent = verLabel;
+
+    if (!changelogList) return;
+    const entries = App.DATA.changelog ?? [];
+
+    changelogList.innerHTML = entries
+      .map((entry, idx) => {
+        const isCurrent = entry.version === currentVer || (idx === 0 && !currentVer);
+        const itemsHtml = (entry.items ?? [])
+          .map((item) => `<li>${App.ico('check', 'ico-xs')} <span>${item}</span></li>`)
+          .join('');
+
+        return `
+          <article class="card cl-version-card${isCurrent ? ' is-current' : ''}">
+            <div class="cl-ver-top">
+              <div class="cl-ver-badges">
+                <span class="cl-ver-chip${isCurrent ? ' is-current' : ''}">v${entry.version}</span>
+                ${isCurrent ? '<span class="tag tag-green">Actuală</span>' : ''}
+              </div>
+              <span class="cl-ver-date">${entry.date}</span>
+            </div>
+            <h3 class="cl-ver-title">${entry.title}</h3>
+            <ul class="cl-items">${itemsHtml}</ul>
+          </article>
+        `;
+      })
+      .join('');
+  };
 
   const initSettings = () => {
     quickDrivingBtn?.addEventListener('click', () => App.toggleDrivingMode());
@@ -82,7 +118,8 @@
       App.setActiveTab('plan');
       App.showToast('Toate datele au fost resetate');
     });
+    renderChangelog();
   };
 
-  Object.assign(App, { initSettings });
+  Object.assign(App, { renderChangelog, initSettings });
 })();
