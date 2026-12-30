@@ -1,7 +1,4 @@
-/* ==========================================================================
-   Datele ghidului — La Căsuțe-n Bucovina (4–6 ianuarie 2027)
-   Toate coordonatele, linkurile și detaliile sunt salvate local pentru uz offline
-   ========================================================================== */
+// Static trip data (La Casute-n Bucovina, 4-6 ian. 2027)
 
 window.GUIDE_DATA = {
   accommodation: {
@@ -229,7 +226,7 @@ window.GUIDE_DATA = {
           kind: 'end'
         }
       ],
-      cta: { text: 'Vezi traseul dus & vămi live', icon: 'road', tab: 'drum', dir: 'dus' }
+      cta: { text: 'Vezi traseul dus & vămi live', icon: 'road', tab: 'route', dir: 'outbound' }
     },
     '2': {
       dayNum: 'Ziua 2',
@@ -271,7 +268,7 @@ window.GUIDE_DATA = {
               kind: 'optional'
             }
           ],
-          cta: { text: 'Deschide locațiile din zonă', icon: 'pin', tab: 'locatii', filter: 'nearby' }
+          cta: { text: 'Deschide locațiile din zonă', icon: 'pin', tab: 'places', filter: 'nearby' }
         },
         B: {
           subtitle: 'Nord-Vest · Romantic & Trenul Luminilor',
@@ -298,7 +295,7 @@ window.GUIDE_DATA = {
               kind: 'end'
             }
           ],
-          cta: { text: 'Vezi detalii & bilete Mocănița', icon: 'train', tab: 'locatii', filter: 'nearby' }
+          cta: { text: 'Vezi detalii & bilete Mocănița', icon: 'train', tab: 'places', filter: 'nearby' }
         }
       },
       warning: 'Cetatea de Scaun a Sucevei (60,9 km) este ÎNCHISĂ pe 6–7 ianuarie 2027! Dacă vreți s-o vizitați, mergeți doar pe 5 ianuarie.'
@@ -340,7 +337,7 @@ window.GUIDE_DATA = {
           kind: 'end'
         }
       ],
-      cta: { text: 'Vezi traseul complet spre casă', icon: 'home', tab: 'drum', dir: 'intors' }
+      cta: { text: 'Vezi traseul complet spre casă', icon: 'home', tab: 'route', dir: 'return' }
     }
   },
 
@@ -589,7 +586,7 @@ window.GUIDE_DATA = {
 
   checklistGroups: [
     {
-      category: 'documente',
+      category: 'documents',
       icon: 'file-text',
       title: 'Documente & strict necesare',
       items: [
@@ -604,7 +601,7 @@ window.GUIDE_DATA = {
       ]
     },
     {
-      category: 'masina',
+      category: 'car',
       icon: 'car',
       title: 'Pregătire mașină (iarnă & munte)',
       items: [
@@ -641,5 +638,49 @@ window.GUIDE_DATA = {
         { id: 'nic-extra', text: 'Încărcător telefon, căști + medicamente uzuale', sub: 'Analgezic, pastile de rău de drum / răceală' }
       ]
     }
+  ],
+
+  packingGroups: [
+    {
+      category: 'food',
+      icon: 'utensils',
+      title: 'Mâncare & băuturi',
+      items: [
+        { id: 'pack-food-water', text: 'Apă plată / minerală + gustări pentru drum', sub: 'Sandvișuri, nuci, fructe, batoane pentru cele ~6 ore de condus' },
+        { id: 'pack-food-thermos', text: 'Termos cu ceai cald sau cafea', sub: 'Super bun la opriri sau la coadă în vamă' },
+        { id: 'pack-food-dinner', text: 'Mâncare pentru prima seară & mic dejun la cabană', sub: 'Pâine, cașcaval, mezeluri, unt, cafea/ceai' },
+        { id: 'pack-food-drinks', text: 'Vin / băutură caldă pentru seara la căsuță', sub: 'Vin fiert + scorțișoară sau ce vă place în doi' }
+      ]
+    },
+    {
+      category: 'clothing',
+      icon: 'snowflake',
+      title: 'Haine speciale (iarnă & cabană)',
+      items: [
+        { id: 'pack-cloth-thermo', text: 'Lenjerie termică (bluză + colanți thermo)', sub: 'Ideală pentru Pârtia Șoimul, telescaun și Mocăniță seara' },
+        { id: 'pack-cloth-gloves', text: 'Mănuși impermeabile de zăpadă & șosete groase extra', sub: 'De schimb dacă se udă la săniuș/zăpadă' },
+        { id: 'pack-cloth-slippers', text: 'Papuci comodi de casă / cabană', sub: 'Pardoseala poate fi rece dimineața la munte' },
+        { id: 'pack-cloth-swim', text: 'Costum de baie + șlapi (dacă aveți ciubăr / saună)', sub: 'Verifică cu cazarea dacă au ciubăr încălzit' },
+        { id: 'pack-cloth-sunglasses', text: 'Ochelari de soare', sub: 'Utili la condus și dacă e soare pe zăpadă' }
+      ]
+    },
+    {
+      category: 'other',
+      icon: 'sparkles',
+      title: 'Altele utile în vacanță',
+      items: [
+        { id: 'pack-oth-speaker', text: 'Boxă portabilă Bluetooth', sub: 'Pentru muzică și atmosferă cozy la căsuță' },
+        { id: 'pack-oth-games', text: 'Jocuri în doi (cărți, UNO, board game mic)', sub: 'Pentru serile relaxante de iarnă' },
+        { id: 'pack-oth-wipes', text: 'Șervețele umede, șervețele uscate & pungi de rezervă', sub: 'Pentru mașină și încălțăminte cu zăpadă' },
+        { id: 'pack-oth-corkscrew', text: 'Tirbușon / deschizător & briceag mic', sub: 'Util la cabană pentru vin sau gustări' },
+        { id: 'pack-oth-power', text: 'Prelungitor mic / adaptor multiplu USB', sub: 'Util dacă prizele sunt departe de pat' }
+      ]
+    }
+  ],
+
+  weatherLocations: [
+    { id: 'chisinau', name: 'Chișinău', subtitle: 'Plecare / Întoarcere', icon: 'home', lat: 47.0105, lng: 28.8638 },
+    { id: 'iasi', name: 'Iași', subtitle: 'Palas & Vama Sculeni', icon: 'sparkles', lat: 47.1562, lng: 27.5892 },
+    { id: 'gemenea', name: 'Gemenea', subtitle: 'La Căsuțe-n Bucovina', icon: 'mountain', lat: 47.4542, lng: 25.7080 }
   ]
 };

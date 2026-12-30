@@ -7,15 +7,15 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Trip RO" />
-  <link rel="manifest" href="manifest.webmanifest?v=5.2" />
+  <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
   <title>Trip RO — La Căsuțe-n Bucovina</title>
-  <link rel="stylesheet" href="css/styles.css?v=5.2" />
+  <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <!-- Iconițele SVG sunt încărcate sincron din js/icons.js -->
+  <!-- SVG icons mounted from js/core/icons.js -->
   <div id="svgSpriteHost" aria-hidden="true"></div>
 
   <div class="app-shell">
@@ -52,7 +52,7 @@
         <a class="btn btn-accent" id="drivingNavBtn" target="_blank" rel="noopener" href="#">
           <svg class="ico"><use href="#ico-navigation"/></svg> Spre cazare
         </a>
-        <button type="button" class="btn btn-soft" data-jump-tab="drum">
+        <button type="button" class="btn btn-soft" data-jump-tab="route">
           <svg class="ico"><use href="#ico-camera"/></svg> Vămi live
         </button>
       </div>
@@ -61,9 +61,7 @@
     <!-- MAIN CONTENT -->
     <main class="app-content">
 
-      <!-- ================================================================
-           TAB 1: PLAN
-           ================================================================ -->
+      <!-- Tab 1: Plan -->
       <section class="tab-panel active" id="tab-plan" data-panel="plan">
         <div class="hero-card">
           <div class="hero-badges">
@@ -82,8 +80,9 @@
               <span class="stat-val" id="heroStatTime">~5h 40m</span>
               <span class="stat-lbl">Condus</span>
             </div>
-            <div class="stat-box">
-              <span class="stat-val">1°…3°C</span>
+            <div class="stat-box stat-box-live">
+              <span class="stat-live-badge" id="heroTempBadge"><i class="live-dot" aria-hidden="true"></i>Acum</span>
+              <span class="stat-val" id="heroStatTemp">—</span>
               <span class="stat-lbl">Gemenea</span>
             </div>
           </div>
@@ -98,7 +97,36 @@
           </div>
         </div>
 
-        <!-- Program pe zile (selector 3 zile + timeline vizual) -->
+        <!-- Parked car locator (1-tap GPS + note, offline) -->
+        <div class="card checklist-accordion" id="parkingAccordion">
+          <button type="button" class="accordion-trigger" id="parkingToggleBtn" aria-expanded="false">
+            <div class="accordion-left">
+              <span class="accordion-title"><svg class="ico"><use href="#ico-car"/></svg> Unde am parcat mașina</span>
+              <span class="accordion-sub" id="parkingSummarySub">Nicio parcare salvată · Apasă pentru a salva</span>
+            </div>
+            <span class="accordion-chevron" aria-hidden="true">
+              <svg class="ico ico-sm"><use href="#ico-chevron-down"/></svg>
+            </span>
+          </button>
+
+          <div class="accordion-body" id="parkingBody" style="display:none;">
+            <div class="pk-form" id="parkingForm">
+              <input
+                type="text"
+                id="parkingNoteInput"
+                class="input-field"
+                placeholder="Notiță parcare"
+              />
+              <button type="button" class="btn btn-primary btn-sm btn-full" id="saveParkingGpsBtn">
+                <svg class="ico ico-sm"><use href="#ico-pin"/></svg> Salvează parcarea
+              </button>
+            </div>
+
+            <div class="pk-saved-box" id="parkingSavedBox" style="display:none;"></div>
+          </div>
+        </div>
+
+        <!-- Daily itinerary -->
         <div class="section-head">
           <h2 class="section-title"><svg class="ico"><use href="#ico-calendar"/></svg> Program pe zile</h2>
           <span class="section-meta">4 – 6 ian.</span>
@@ -107,25 +135,12 @@
         <div id="planDayTabs"></div>
         <div id="planDayCard"></div>
 
-        <!-- Vreme & Cazare -->
+        <!-- Weather & accommodation -->
         <div class="section-head">
           <h2 class="section-title"><svg class="ico"><use href="#ico-home"/></svg> Cazare &amp; Vreme</h2>
         </div>
 
-        <div class="card">
-          <div class="weather-row">
-            <div class="weather-badge">
-              <strong>1°–3°C</strong>
-              <span>4 ianuarie</span>
-            </div>
-            <div>
-              <strong style="font-size:14px;">Gura Humorului / Gemenea</strong>
-              <p class="muted-text" style="margin:3px 0 0;">
-                Cer înnorat, 15% șanse ninsoare, vânt ~14 km/h NV. Seara/dimineața sub 0°C — atenție la polei pe DJ177A.
-              </p>
-            </div>
-          </div>
-        </div>
+        <div class="card" id="planWeatherCard"></div>
 
         <div class="card">
           <div class="address-box">
@@ -141,16 +156,16 @@
             Sună gazda cu <strong>1–2 ore înainte</strong> pentru starea drumului de acces pe Strada Bahnă și confirmarea check-in-ului.
           </p>
           <div class="btn-row">
-            <a class="btn btn-primary btn-sm" id="cazareNavBtn" target="_blank" rel="noopener" href="#">
+            <a class="btn btn-primary btn-sm" id="stayMapsBtn" target="_blank" rel="noopener" href="#">
               <svg class="ico ico-sm"><use href="#ico-pin"/></svg> Pin cazare
             </a>
-            <a class="btn btn-waze btn-sm" id="cazareWazeBtn" target="_blank" rel="noopener" href="#">
+            <a class="btn btn-waze btn-sm" id="stayWazeBtn" target="_blank" rel="noopener" href="#">
               <svg class="ico ico-sm"><use href="#ico-navigation"/></svg> Waze cazare
             </a>
           </div>
         </div>
 
-        <!-- Notițe personale -->
+        <!-- Personal notes -->
         <div class="section-head">
           <h2 class="section-title"><svg class="ico"><use href="#ico-note"/></svg> Notițe vacanță</h2>
           <span class="section-meta" id="notesStatus">Salvat local</span>
@@ -165,32 +180,29 @@
         </div>
       </section>
 
-      <!-- ================================================================
-           TAB 2: DRUM
-           ================================================================ -->
-      <section class="tab-panel" id="tab-drum" data-panel="drum">
+      <!-- Tab 2: Route -->
+      <section class="tab-panel" id="tab-route" data-panel="route">
         <div class="segmented" id="directionControl">
-          <button type="button" class="seg-btn active" data-dir="dus">
+          <button type="button" class="seg-btn active" data-dir="outbound">
             <svg class="ico ico-sm"><use href="#ico-car"/></svg> Dus (4 ian.)
           </button>
-          <button type="button" class="seg-btn" data-dir="intors">
+          <button type="button" class="seg-btn" data-dir="return">
             <svg class="ico ico-sm"><use href="#ico-home"/></svg> Întoarcere (6 ian.)
           </button>
         </div>
 
-        <!-- DUS -->
-        <div id="routeDusView">
+        <!-- Outbound -->
+        <div id="routeOutboundView">
           <div class="section-head">
             <h2 class="section-title"><svg class="ico"><use href="#ico-shield"/></svg> Alege vama preferată</h2>
-            <span class="section-meta">Se salvează</span>
           </div>
 
           <div id="borderSelector"></div>
           <div id="selectedRouteCard"></div>
         </div>
 
-        <!-- ÎNTORS -->
-        <div id="routeIntorsView" style="display:none;">
+        <!-- Return -->
+        <div id="routeReturnView" style="display:none;">
           <div class="card card-featured">
             <div class="tag-row">
               <span class="tag tag-blue">6 ianuarie · Boboteaza RO</span>
@@ -221,12 +233,12 @@
             </div>
           </div>
 
-          <button type="button" class="btn btn-soft btn-full" data-jump-tab="locatii" data-jump-filter="home">
+          <button type="button" class="btn btn-soft btn-full" data-jump-tab="places" data-jump-filter="home">
             <svg class="ico ico-sm"><use href="#ico-sparkles"/></svg> Vezi opririle frumoase pe drumul spre casă →
           </button>
         </div>
 
-        <!-- Vămi Live -->
+        <!-- Live border traffic -->
         <div class="section-head">
           <h2 class="section-title"><svg class="ico"><use href="#ico-camera"/></svg> Camere &amp; Trafic vamă live</h2>
         </div>
@@ -244,7 +256,7 @@
           </div>
         </div>
 
-        <!-- Rovinietă -->
+        <!-- Road vignette -->
         <div class="section-head">
           <h2 class="section-title"><svg class="ico"><use href="#ico-credit-card"/></svg> Rovinieta România</h2>
         </div>
@@ -280,115 +292,190 @@
         </div>
       </section>
 
-      <!-- ================================================================
-           TAB 3: LOCAȚII
-           ================================================================ -->
-      <section class="tab-panel" id="tab-locatii" data-panel="locatii">
-        <div class="section-head">
-          <h2 class="section-title"><svg class="ico"><use href="#ico-trees"/></svg> Locații &amp; Obiective</h2>
-          <button type="button" class="btn btn-primary btn-xs" id="toggleAddPlaceBtn">
-            <svg class="ico ico-xs"><use href="#ico-plus"/></svg> Adaugă
+      <!-- Tab 3: Explore (Places + Food unified with clear logical separation) -->
+      <section class="tab-panel" id="tab-places" data-panel="places">
+        <div class="segmented explore-mode-bar" id="exploreModeControl" role="tablist" aria-label="Secțiune locații sau mâncare">
+          <button type="button" class="seg-btn active" data-explore-tab="places" role="tab" aria-selected="true">
+            <svg class="ico ico-sm"><use href="#ico-trees"/></svg> Obiective
+          </button>
+          <button type="button" class="seg-btn" data-explore-tab="food" role="tab" aria-selected="false">
+            <svg class="ico ico-sm"><use href="#ico-utensils"/></svg> Mâncare
           </button>
         </div>
 
-        <form class="card add-place-form" id="addPlaceForm" style="display:none;">
-          <div class="form-title"><svg class="ico ico-sm"><use href="#ico-plus"/></svg> Adaugă o locație nouă</div>
-          <input type="text" id="newPlaceName" class="input-field" placeholder="Nume locație (ex: Mănăstirea Sucevița)" required />
-          <div class="segmented" id="newPlaceCatControl" style="margin:8px 0;">
-            <button type="button" class="seg-btn active" data-new-cat="nearby">
-              <svg class="ico ico-xs"><use href="#ico-trees"/></svg> 4–5 ian. (Zonă)
-            </button>
-            <button type="button" class="seg-btn" data-new-cat="home">
-              <svg class="ico ico-xs"><use href="#ico-home"/></svg> 6 ian. (Spre casă)
+        <!-- Sub-view A: Places & Attractions -->
+        <div id="explorePlacesPane">
+          <div class="section-head">
+            <h2 class="section-title"><svg class="ico"><use href="#ico-trees"/></svg> Locații &amp; Obiective</h2>
+            <button type="button" class="btn btn-primary btn-xs" id="toggleAddPlaceBtn">
+              <svg class="ico ico-xs"><use href="#ico-plus"/></svg> Adaugă
             </button>
           </div>
-          <input type="text" id="newPlaceLocation" class="input-field" placeholder="Adresă, localitate sau link Google Maps (opțional)" />
-          <input type="text" id="newPlaceNote" class="input-field" placeholder="Scurtă notiță / program (opțional)" style="margin-top:8px;" />
-          <div class="btn-row">
-            <button type="submit" class="btn btn-primary btn-sm">
-              <svg class="ico ico-sm"><use href="#ico-check"/></svg> Salvează
-            </button>
-            <button type="button" class="btn btn-soft btn-sm" id="cancelAddPlaceBtn">Anulează</button>
-          </div>
-        </form>
 
-        <div class="chips-scroll" id="placesFilterBar" role="tablist" aria-label="Filtrează locații">
-          <button type="button" class="chip active" data-filter="all">Toate</button>
-          <button type="button" class="chip" data-filter="nearby">4–5 ian.</button>
-          <button type="button" class="chip" data-filter="home">6 ian.</button>
-          <button type="button" class="chip" data-filter="added">Adăugate</button>
-          <button type="button" class="chip" data-filter="fav">Favorite</button>
-          <button type="button" class="chip" data-filter="visited">Vizitate</button>
+          <form class="card add-place-form" id="addPlaceForm" style="display:none;">
+            <div class="form-title"><svg class="ico ico-sm"><use href="#ico-plus"/></svg> Adaugă o locație nouă</div>
+            <div class="segmented" id="newPlaceCatControl" style="margin:0 0 8px;">
+              <button type="button" class="seg-btn active" data-new-cat="nearby">
+                <svg class="ico ico-xs"><use href="#ico-trees"/></svg> 4–5 ian. (Zonă)
+              </button>
+              <button type="button" class="seg-btn" data-new-cat="home">
+                <svg class="ico ico-xs"><use href="#ico-home"/></svg> 6 ian. (Spre casă)
+              </button>
+            </div>
+            <input type="text" id="newPlaceName" class="input-field" placeholder="Nume locație" required />
+            <input type="text" id="newPlaceLocation" class="input-field" placeholder="Adresă, localitate sau link Google Maps (opțional)" style="margin-top:8px;" />
+            <input type="text" id="newPlaceNote" class="input-field" placeholder="Scurtă notiță / program (opțional)" style="margin-top:8px;" />
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary btn-sm">
+                <svg class="ico ico-sm"><use href="#ico-check"/></svg> Salvează
+              </button>
+              <button type="button" class="btn btn-soft btn-sm" id="cancelAddPlaceBtn">Anulează</button>
+            </div>
+          </form>
+
+          <div class="segmented cols-3 places-segmented" id="placesFilterBar" role="tablist" aria-label="Filtrează locații">
+            <button type="button" class="seg-btn active" data-filter="all">Toate</button>
+            <button type="button" class="seg-btn" data-filter="nearby">4–5 ian.</button>
+            <button type="button" class="seg-btn" data-filter="home">6 ian.</button>
+            <span class="seg-divider" aria-hidden="true"></span>
+            <button type="button" class="seg-btn" data-filter="fav">Favorite</button>
+            <button type="button" class="seg-btn" data-filter="added">Adăugate</button>
+            <button type="button" class="seg-btn" data-filter="visited">Vizitate</button>
+          </div>
+
+          <div id="placesList"></div>
         </div>
 
-        <div id="placesList"></div>
+        <!-- Sub-view B: Food & Restaurants -->
+        <div id="exploreFoodPane" style="display:none;">
+          <div class="section-head">
+            <h2 class="section-title"><svg class="ico"><use href="#ico-utensils"/></svg> Unde mâncați bine</h2>
+            <button type="button" class="btn btn-primary btn-xs" id="toggleAddFoodBtn">
+              <svg class="ico ico-xs"><use href="#ico-plus"/></svg> Adaugă
+            </button>
+          </div>
+
+          <div class="segmented" id="foodTabControl">
+            <button type="button" class="seg-btn active" data-food-tab="recommended">Recomandate</button>
+            <button type="button" class="seg-btn" data-food-tab="added">Adăugate</button>
+          </div>
+
+          <form class="card add-place-form" id="addFoodForm" style="display:none;">
+            <div class="form-title"><svg class="ico ico-sm"><use href="#ico-plus"/></svg> Adaugă restaurant / cafenea</div>
+            <input type="text" id="newFoodName" class="input-field" placeholder="Nume loc" required />
+            <input type="text" id="newFoodLocation" class="input-field" placeholder="Localitate, adresă sau link Google Maps (opțional)" style="margin-top:8px;" />
+            <input type="text" id="newFoodNote" class="input-field" placeholder="Ce vrei să încerci / program (opțional)" style="margin-top:8px;" />
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary btn-sm">
+                <svg class="ico ico-sm"><use href="#ico-check"/></svg> Salvează
+              </button>
+              <button type="button" class="btn btn-soft btn-sm" id="cancelAddFoodBtn">Anulează</button>
+            </div>
+          </form>
+
+          <div id="restaurantsList"></div>
+
+          <div class="section-head">
+            <h2 class="section-title"><svg class="ico"><use href="#ico-coffee"/></svg> De încercat în Bucovina</h2>
+          </div>
+          <div class="card">
+            <div class="dish-grid">
+              <div class="dish-pill">
+                <strong><svg class="ico ico-xs"><use href="#ico-utensils"/></svg> Ciorbă rădăuțeană</strong>
+                Cu smântână, usturoi și ardei iute
+              </div>
+              <div class="dish-pill">
+                <strong><svg class="ico ico-xs"><use href="#ico-utensils"/></svg> Tochitură la ceaun</strong>
+                Cu mămăliguță, brânză de burduf și ou
+              </div>
+              <div class="dish-pill">
+                <strong><svg class="ico ico-xs"><use href="#ico-utensils"/></svg> Păstrăv în cobză</strong>
+                Afumat în cetină de brad (specialitate locală)
+              </div>
+              <div class="dish-pill">
+                <strong><svg class="ico ico-xs"><use href="#ico-coffee"/></svg> Papanași calzi</strong>
+                Cu smântână groasă și dulceață de afine
+              </div>
+            </div>
+            <div class="callout callout-green" style="margin-bottom:0; margin-top:11px;">
+              <span class="callout-title"><svg class="ico ico-sm"><use href="#ico-credit-card"/></svg> Plăți &amp; Bacșiș</span>
+              Cardurile din Moldova merg fără probleme la restaurante. Merită să aveți și ~150–250 RON cash pentru parcări, intrări la mănăstiri sau suveniruri.
+            </div>
+          </div>
+        </div>
       </section>
 
-      <!-- ================================================================
-           TAB 4: MÂNCARE
-           ================================================================ -->
-      <section class="tab-panel" id="tab-mancare" data-panel="mancare">
-        <div class="section-head">
-          <h2 class="section-title"><svg class="ico"><use href="#ico-utensils"/></svg> Unde mâncați bine</h2>
-          <button type="button" class="btn btn-primary btn-xs" id="toggleAddFoodBtn">
-            <svg class="ico ico-xs"><use href="#ico-plus"/></svg> Adaugă
-          </button>
-        </div>
-
-        <div class="segmented" id="foodTabControl">
-          <button type="button" class="seg-btn active" data-food-tab="recommended">Recomandate</button>
-          <button type="button" class="seg-btn" data-food-tab="added">Adăugate</button>
-        </div>
-
-        <form class="card add-place-form" id="addFoodForm" style="display:none;">
-          <div class="form-title"><svg class="ico ico-sm"><use href="#ico-plus"/></svg> Adaugă restaurant / cafenea</div>
-          <input type="text" id="newFoodName" class="input-field" placeholder="Nume loc (ex: Cofetăria / Pizzeria ...)" required />
-          <input type="text" id="newFoodLocation" class="input-field" placeholder="Localitate, adresă sau link Google Maps (opțional)" style="margin-top:8px;" />
-          <input type="text" id="newFoodNote" class="input-field" placeholder="Ce vrei să încerci / program (opțional)" style="margin-top:8px;" />
-          <div class="btn-row">
-            <button type="submit" class="btn btn-primary btn-sm">
-              <svg class="ico ico-sm"><use href="#ico-check"/></svg> Salvează
-            </button>
-            <button type="button" class="btn btn-soft btn-sm" id="cancelAddFoodBtn">Anulează</button>
+      <!-- Tab 4: Expenses (Base currency MDL, locked historical conversions) -->
+      <section class="tab-panel" id="tab-expenses" data-panel="expenses">
+        <div class="exp-hero-card">
+          <div class="exp-hero-top">
+            <span class="exp-hero-pill"><svg class="ico ico-xs"><use href="#ico-credit-card"/></svg> Valută de bază: MDL</span>
+            <span class="exp-hero-count" id="expCountBadge">0 cheltuieli</span>
           </div>
-        </form>
-
-        <div id="restaurantsList"></div>
-
-        <div class="section-head">
-          <h2 class="section-title"><svg class="ico"><use href="#ico-coffee"/></svg> De încercat în Bucovina</h2>
+          <div class="exp-hero-total" id="expTotalMdl">0 MDL</div>
+          <p class="exp-hero-sub">Sumele adăugate în RON se convertesc în MDL la cursul zilei.</p>
         </div>
+
         <div class="card">
-          <div class="dish-grid">
-            <div class="dish-pill">
-              <strong><svg class="ico ico-xs"><use href="#ico-utensils"/></svg> Ciorbă rădăuțeană</strong>
-              Cu smântână, usturoi și ardei iute
-            </div>
-            <div class="dish-pill">
-              <strong><svg class="ico ico-xs"><use href="#ico-utensils"/></svg> Tochitură la ceaun</strong>
-              Cu mămăliguță, brânză de burduf și ou
-            </div>
-            <div class="dish-pill">
-              <strong><svg class="ico ico-xs"><use href="#ico-utensils"/></svg> Păstrăv în cobză</strong>
-              Afumat în cetină de brad (specialitate locală)
-            </div>
-            <div class="dish-pill">
-              <strong><svg class="ico ico-xs"><use href="#ico-coffee"/></svg> Papanași calzi</strong>
-              Cu smântână groasă și dulceață de afine
-            </div>
+          <div class="form-title" style="margin-bottom:10px;">
+            <svg class="ico ico-sm"><use href="#ico-plus"/></svg> Adaugă cheltuială
           </div>
-          <div class="callout callout-green" style="margin-bottom:0; margin-top:11px;">
-            <span class="callout-title"><svg class="ico ico-sm"><use href="#ico-credit-card"/></svg> Plăți &amp; Bacșiș</span>
-            Cardurile din Moldova merg fără probleme la restaurante. Merită să aveți și ~150–250 RON cash pentru parcări, intrări la mănăstiri sau suveniruri.
-          </div>
+          <form class="exp-form" id="addExpenseForm" style="margin-top:0;">
+            <div class="exp-amount-row">
+              <input
+                type="number"
+                step="0.01"
+                min="0.01"
+                inputmode="decimal"
+                id="expAmountInput"
+                class="input-field"
+                placeholder="Sumă"
+                required
+              />
+              <div class="segmented fuel-curr-seg" id="expenseCurrencyControl">
+                <button type="button" class="seg-btn active" data-ecurr="MDL">MDL</button>
+                <button type="button" class="seg-btn" data-ecurr="RON">RON</button>
+              </div>
+            </div>
+
+            <div class="exp-preview" id="expConvertPreview" style="display:none;"></div>
+
+            <input
+              type="text"
+              id="expNoteInput"
+              class="input-field"
+              placeholder="Descriere"
+            />
+
+            <div class="exp-cat-grid" id="expCategoryControl" role="group" aria-label="Categorie cheltuială"></div>
+
+            <button type="submit" class="btn btn-primary btn-sm btn-full">
+              <svg class="ico ico-sm"><use href="#ico-plus"/></svg> Adaugă cheltuială
+            </button>
+          </form>
+        </div>
+
+        <div class="section-head">
+          <h2 class="section-title"><svg class="ico"><use href="#ico-file-text"/></svg> Istoric cheltuieli</h2>
+          <span class="section-meta" id="expHistoryMeta">MDL</span>
+        </div>
+
+        <div class="exp-filter-bar" id="expFilterBar" style="display:none; margin-top:0; margin-bottom:10px;"></div>
+
+        <div class="card" style="padding:8px;">
+          <div id="expensesList"></div>
+        </div>
+
+        <div id="clearExpensesWrap" style="display:none; margin-top:4px;">
+          <button type="button" class="btn btn-danger-soft btn-sm btn-full" id="clearExpensesBtn">
+            <svg class="ico ico-sm"><use href="#ico-trash"/></svg> Șterge toate cheltuielile
+          </button>
         </div>
       </section>
 
-      <!-- ================================================================
-           TAB 5: UTIL
-           ================================================================ -->
-      <section class="tab-panel" id="tab-util" data-panel="util">
-        <!-- Checklist (închis implicit, se deschide la click) -->
+      <!-- Tab 5: Packing & Checklist -->
+      <section class="tab-panel" id="tab-packing" data-panel="packing">
+        <!-- Departure checklist -->
         <div class="card checklist-accordion" id="checklistAccordion">
           <button type="button" class="accordion-trigger" id="checklistToggleBtn" aria-expanded="false">
             <div class="accordion-left">
@@ -408,8 +495,8 @@
             <div class="checklist-tabs-grid" id="checklistFilterBar" role="tablist" aria-label="Categorii checklist">
               <button type="button" class="cl-tab active" data-cl-tab="daniel">Daniel</button>
               <button type="button" class="cl-tab" data-cl-tab="nicoleta">Nicoleta</button>
-              <button type="button" class="cl-tab" data-cl-tab="masina">Mașină</button>
-              <button type="button" class="cl-tab" data-cl-tab="documente">Documente</button>
+              <button type="button" class="cl-tab" data-cl-tab="car">Mașină</button>
+              <button type="button" class="cl-tab" data-cl-tab="documents">Documente</button>
               <button type="button" class="cl-tab cl-tab-all" data-cl-tab="all">Toate</button>
             </div>
 
@@ -443,43 +530,140 @@
           </div>
         </div>
 
-        <!-- Calculator Offline RON <-> MDL -->
-        <div class="section-head">
-          <h2 class="section-title" id="converterTitle">
-            <svg class="ico"><use href="#ico-arrow-left-right"/></svg> Calculator RON → MDL
-          </h2>
-          <span class="section-meta">Offline</span>
-        </div>
-
-        <div class="card">
-          <div class="converter-grid">
-            <div class="conv-field">
-              <label for="convLeft" id="convLeftLabel">RON (România)</label>
-              <input type="number" inputmode="decimal" id="convLeft" class="input-field" placeholder="100" />
+        <!-- Vacation packing list -->
+        <div class="card checklist-accordion" id="packingAccordion">
+          <button type="button" class="accordion-trigger" id="packingToggleBtn" aria-expanded="false">
+            <div class="accordion-left">
+              <span class="accordion-title"><svg class="ico"><use href="#ico-bag"/></svg> De luat în vacanță</span>
+              <span class="accordion-sub" id="packingSummarySub">0 / 14 pregătite · Apasă pentru a deschide</span>
             </div>
-            <button type="button" class="conv-swap" id="convSwapBtn" aria-label="Inversează moneda" title="Inversează RON ↔ MDL">
-              <svg class="ico"><use href="#ico-arrow-left-right"/></svg>
+            <span class="accordion-chevron" id="packingChevron" aria-hidden="true">
+              <svg class="ico ico-sm"><use href="#ico-chevron-down"/></svg>
+            </span>
+          </button>
+
+          <div class="progress-bar" style="margin:10px 0 0;">
+            <div class="progress-fill" id="packingProgressFill"></div>
+          </div>
+
+          <div class="accordion-body" id="packingBody" style="display:none;">
+            <div class="checklist-tabs-grid" id="packingFilterBar" role="tablist" aria-label="Categorii de luat">
+              <button type="button" class="cl-tab active" data-pk-tab="food">Mâncare</button>
+              <button type="button" class="cl-tab" data-pk-tab="clothing">Haine speciale</button>
+              <button type="button" class="cl-tab" data-pk-tab="other">Altele</button>
+              <button type="button" class="cl-tab" data-pk-tab="all">Toate</button>
+            </div>
+
+            <div class="checklist-box">
+              <div class="progress-header">
+                <span id="packingProgressText">Mâncare: 0 / 4 pregătite</span>
+                <span id="packingPercent">0%</span>
+              </div>
+
+              <div id="packingContainer"></div>
+            </div>
+
+            <form class="add-item-form" id="addPackingForm">
+              <input
+                type="text"
+                id="newPackingInput"
+                class="input-field"
+                placeholder="Adaugă la Mâncare..."
+                autocomplete="off"
+              />
+              <button type="submit" class="btn btn-primary btn-sm" style="flex-shrink:0;">
+                <svg class="ico ico-xs"><use href="#ico-plus"/></svg> Adaugă
+              </button>
+            </form>
+
+            <div style="margin-top:10px;">
+              <button type="button" class="btn btn-danger-soft btn-sm btn-full" id="resetPackingBtn">
+                <svg class="ico ico-sm"><use href="#ico-rotate-ccw"/></svg> Resetează lista curentă
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 6: Tools & Settings -->
+      <section class="tab-panel" id="tab-tools" data-panel="tools">
+        <!-- Weather forecast (per-location, offline cached) -->
+        <div class="card weather-card" id="weatherCard">
+          <div class="weather-card-head">
+            <span class="accordion-title"><svg class="ico"><use href="#ico-thermometer"/></svg> Vreme live &amp; prognoză</span>
+          </div>
+
+          <div class="custom-select" id="weatherSelect">
+            <button type="button" class="cs-trigger" id="weatherSelectTrigger" aria-haspopup="listbox" aria-expanded="false">
+              <span class="cs-trigger-main" id="weatherSelectLabel"></span>
+              <span class="cs-trigger-right">
+                <span class="cs-temp is-empty" id="weatherSelectTemp">—</span>
+                <span class="cs-arrow" aria-hidden="true">
+                  <svg class="ico ico-sm"><use href="#ico-chevron-down"/></svg>
+                </span>
+              </span>
             </button>
-            <div class="conv-field">
-              <label for="convRight" id="convRightLabel">MDL (Moldova)</label>
-              <input type="number" inputmode="decimal" id="convRight" class="input-field" placeholder="395" />
-            </div>
+            <div class="cs-menu" id="weatherSelectMenu" role="listbox" aria-label="Locații vreme"></div>
           </div>
-          <div class="rate-row">
-            <span>Curs salvat: <strong>1 RON =</strong></span>
-            <div style="display:flex; align-items:center; gap:6px;">
-              <input type="number" step="0.01" inputmode="decimal" id="convRate" class="input-field rate-input" aria-label="Curs RON în MDL" />
-              <strong>MDL</strong>
+
+          <div id="weatherDisplay"></div>
+
+          <div class="weather-footer">
+            <span class="weather-updated" id="weatherLastUpdated">
+              <svg class="ico ico-xs"><use href="#ico-clock"/></svg> Neactualizat încă
+            </span>
+            <button type="button" class="btn btn-primary btn-sm btn-full" id="weatherUpdateBtn">
+              <svg class="ico ico-sm"><use href="#ico-rotate-ccw"/></svg> Actualizează Gemenea
+            </button>
+          </div>
+        </div>
+
+        <!-- Offline RON <-> MDL converter -->
+        <div class="card checklist-accordion" id="converterAccordion">
+          <button type="button" class="accordion-trigger" id="converterToggleBtn" aria-expanded="false">
+            <div class="accordion-left">
+              <span class="accordion-title" id="converterTitle">
+                <svg class="ico"><use href="#ico-arrow-left-right"/></svg> Calculator RON → MDL
+              </span>
+              <span class="accordion-sub" id="converterSummarySub">100 RON = 395 MDL (curs 3.95) · Apasă pentru detalii</span>
+            </div>
+            <span class="accordion-chevron" id="converterChevron" aria-hidden="true">
+              <svg class="ico ico-sm"><use href="#ico-chevron-down"/></svg>
+            </span>
+          </button>
+
+          <div class="accordion-body" id="converterBody" style="display:none;">
+            <div class="converter-grid" style="margin-top:12px;">
+              <div class="conv-field">
+                <label for="convLeft" id="convLeftLabel">RON (România)</label>
+                <input type="number" inputmode="decimal" id="convLeft" class="input-field" placeholder="100" />
+              </div>
+              <button type="button" class="conv-swap" id="convSwapBtn" aria-label="Inversează moneda" title="Inversează RON ↔ MDL">
+                <svg class="ico"><use href="#ico-arrow-left-right"/></svg>
+              </button>
+              <div class="conv-field">
+                <label id="convRightLabel">MDL (Moldova)</label>
+                <div id="convRight" class="conv-output" aria-live="polite">395</div>
+              </div>
+            </div>
+            <div class="rate-box">
+              <span class="rate-box-lbl">Curs zilnic</span>
+              <span class="rate-pill" id="convRate">1 RON = 3.9500 MDL</span>
+            </div>
+            <div class="conv-footer">
+              <span class="weather-updated" id="convRateUpdated">
+                <svg class="ico ico-xs"><use href="#ico-clock"/></svg> Curs implicit (offline)
+              </span>
             </div>
           </div>
         </div>
 
-        <!-- Calculator Combustibil -->
+        <!-- Fuel calculator -->
         <div class="card checklist-accordion" id="fuelAccordion">
           <button type="button" class="accordion-trigger" id="fuelToggleBtn" aria-expanded="false">
             <div class="accordion-left">
               <span class="accordion-title"><svg class="ico"><use href="#ico-fuel"/></svg> Calculator combustibil</span>
-              <span class="accordion-sub" id="fuelSummarySub">780 km · ~50.7 L · Apasă pentru detalii</span>
+              <span class="accordion-sub" id="fuelSummarySub">100 km · ~6.5 L · Apasă pentru detalii</span>
             </div>
             <span class="accordion-chevron" aria-hidden="true">
               <svg class="ico ico-sm"><use href="#ico-chevron-down"/></svg>
@@ -487,16 +671,10 @@
           </button>
 
           <div class="accordion-body" id="fuelBody" style="display:none;">
-            <div class="chips-scroll" id="fuelPresets" style="margin-top:12px;">
-              <button type="button" class="chip" data-km="318">Dus (318 km)</button>
-              <button type="button" class="chip" data-km="650">Dus–Întors (650 km)</button>
-              <button type="button" class="chip active" data-km="780">Total + plimbări (780 km)</button>
-            </div>
-
-            <div class="fuel-grid">
+            <div class="fuel-grid" style="margin-top:12px;">
               <div class="conv-field">
                 <label for="fuelDistance">Distanță (km)</label>
-                <input type="number" inputmode="decimal" id="fuelDistance" class="input-field" placeholder="780" />
+                <input type="number" inputmode="decimal" id="fuelDistance" class="input-field" placeholder="100" />
               </div>
               <div class="conv-field">
                 <label for="fuelConsumption">Consum (L / 100 km)</label>
@@ -506,12 +684,12 @@
 
             <div class="fuel-price-row">
               <div class="conv-field" style="flex:1;">
-                <label for="fuelPrice" id="fuelPriceLabel">Preț carburant (RON / L)</label>
-                <input type="number" step="0.01" inputmode="decimal" id="fuelPrice" class="input-field" placeholder="7.50" />
+                <label for="fuelPrice" id="fuelPriceLabel">Preț carburant (MDL / L)</label>
+                <input type="number" step="0.01" inputmode="decimal" id="fuelPrice" class="input-field" placeholder="21.50" />
               </div>
               <div class="segmented fuel-curr-seg" id="fuelCurrencyControl">
-                <button type="button" class="seg-btn active" data-fcurr="RON">RON</button>
-                <button type="button" class="seg-btn" data-fcurr="MDL">MDL</button>
+                <button type="button" class="seg-btn active" data-fcurr="MDL">MDL</button>
+                <button type="button" class="seg-btn" data-fcurr="RON">RON</button>
               </div>
             </div>
 
@@ -521,21 +699,17 @@
                 <strong class="fuel-stat-val" id="fuelResLiters">50.7 L</strong>
               </div>
               <div class="fuel-stat">
-                <span class="fuel-stat-lbl">Cost RON</span>
-                <strong class="fuel-stat-val" id="fuelResRon">380 RON</strong>
-              </div>
-              <div class="fuel-stat">
-                <span class="fuel-stat-lbl">Cost MDL</span>
-                <strong class="fuel-stat-val" id="fuelResMdl">1502 MDL</strong>
+                <span class="fuel-stat-lbl" id="fuelResCostLabel">Cost estimat (MDL)</span>
+                <strong class="fuel-stat-val" id="fuelResCost">1090 MDL</strong>
               </div>
             </div>
             <p class="muted-text" id="fuelPer100" style="margin:8px 0 0; text-align:center;">
-              ~48.8 RON / 100 km (folosește cursul RON↔MDL de mai sus)
+              ~139.8 MDL / 100 km
             </p>
           </div>
         </div>
 
-        <!-- Contacte (doar 112 și Cazare) -->
+        <!-- Contacts -->
         <div class="section-head">
           <h2 class="section-title"><svg class="ico"><use href="#ico-phone"/></svg> Contacte</h2>
         </div>
@@ -553,7 +727,7 @@
           </p>
         </div>
 
-        <!-- Setări aplicație -->
+        <!-- App settings -->
         <div class="section-head">
           <h2 class="section-title"><svg class="ico"><use href="#ico-settings"/></svg> Setări aplicație</h2>
           <span class="section-meta">LocalStorage</span>
@@ -626,51 +800,56 @@
         </div>
 
         <footer class="app-footer">
-          Trip RO · Ghid offline mobil (v5.2 · 4–6 ianuarie 2027) · Vacanță superbă în Bucovina!
+          Trip RO · Ghid offline mobil (<span id="appVersion"></span> · 4–6 ianuarie 2027) · Vacanță superbă în Bucovina!
         </footer>
       </section>
     </main>
 
-    <!-- FLOATING BACK TO TOP -->
+    <!-- Back to top -->
     <button type="button" id="backToTop" class="back-to-top" aria-label="Înapoi sus" title="Înapoi sus">
       <svg class="ico ico-lg"><use href="#ico-chevron-up"/></svg>
     </button>
 
-    <!-- TOAST -->
+    <!-- Toast -->
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <!-- BOTTOM TAB BAR (refolosește exact aceleași iconițe din sprite!) -->
+    <!-- Bottom tab bar -->
     <nav class="tabbar" aria-label="Navigare principală">
       <button type="button" class="tab-btn active" data-tab="plan">
-        <svg class="ico"><use href="#ico-calendar"/></svg>
-        <span>Plan</span>
+        <svg class="ico"><use href="#ico-home"/></svg>
+        <span>Acasă</span>
       </button>
 
-      <button type="button" class="tab-btn" data-tab="drum">
+      <button type="button" class="tab-btn" data-tab="route">
         <svg class="ico"><use href="#ico-road"/></svg>
         <span>Drum</span>
       </button>
 
-      <button type="button" class="tab-btn" data-tab="locatii">
+      <button type="button" class="tab-btn" data-tab="places">
         <svg class="ico"><use href="#ico-pin"/></svg>
         <span>Locații</span>
       </button>
 
-      <button type="button" class="tab-btn" data-tab="mancare">
-        <svg class="ico"><use href="#ico-utensils"/></svg>
-        <span>Mâncare</span>
+      <button type="button" class="tab-btn" data-tab="expenses">
+        <svg class="ico"><use href="#ico-credit-card"/></svg>
+        <span>Cheltuieli</span>
       </button>
 
-      <button type="button" class="tab-btn" data-tab="util">
-        <span class="tab-badge hidden" id="checklistTabBadge">0</span>
-        <svg class="ico"><use href="#ico-check-square"/></svg>
+      <button type="button" class="tab-btn" data-tab="packing">
+        <span class="tab-badge hidden" id="packingTabBadge">0</span>
+        <svg class="ico"><use href="#ico-bag"/></svg>
+        <span>De luat</span>
+      </button>
+
+      <button type="button" class="tab-btn" data-tab="tools">
+        <svg class="ico"><use href="#ico-settings"/></svg>
         <span>Util</span>
       </button>
     </nav>
   </div>
 
-  <script src="js/icons.js?v=5.2" defer></script>
-  <script src="js/data.js?v=5.2" defer></script>
-  <script src="js/app.js?v=5.2" defer></script>
+  <!-- App version & ordered module loader -->
+  <script src="js/core/version.js"></script>
+  <script src="js/core/loader.js"></script>
 </body>
 </html>

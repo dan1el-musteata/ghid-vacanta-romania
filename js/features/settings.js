@@ -1,0 +1,88 @@
+// Tab Tools: app settings & reset
+
+(() => {
+  'use strict';
+
+  const App = window.TripApp;
+
+  const RESET_CONFIRM_MSG =
+    'Sigur vrei să resetezi toate setările, favoritele, notițele și listele?';
+
+  const quickDrivingBtn = document.getElementById('quickDrivingBtn');
+  const exitDrivingBtn = document.getElementById('exitDrivingBtn');
+  const settingDriving = document.getElementById('settingDriving');
+  const quickThemeBtn = document.getElementById('quickThemeBtn');
+  const settingDark = document.getElementById('settingDark');
+  const settingLargeFont = document.getElementById('settingLargeFont');
+  const resetAllBtn = document.getElementById('resetAllBtn');
+
+  const initSettings = () => {
+    quickDrivingBtn?.addEventListener('click', () => App.toggleDrivingMode());
+    exitDrivingBtn?.addEventListener('click', () => App.toggleDrivingMode(false));
+    settingDriving?.addEventListener('change', () => App.toggleDrivingMode(settingDriving.checked));
+
+    quickThemeBtn?.addEventListener('click', () => {
+      App.state.theme = App.state.theme === 'dark' ? 'light' : 'dark';
+      App.saveState();
+      App.applyPreferences();
+      App.showToast(App.state.theme === 'dark' ? 'Mod noapte activat' : 'Mod zi activat');
+    });
+
+    settingDark?.addEventListener('change', () => {
+      App.state.theme = settingDark.checked ? 'dark' : 'light';
+      App.saveState();
+      App.applyPreferences();
+    });
+
+    settingLargeFont?.addEventListener('change', () => {
+      App.state.fontSize = settingLargeFont.checked ? 'large' : 'normal';
+      App.saveState();
+      App.applyPreferences();
+      App.showToast(App.state.fontSize === 'large' ? 'Text mărit activat' : 'Text normal activat');
+    });
+
+    document.querySelectorAll('#settingNavApp .seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        App.state.navApp = btn.dataset.nav;
+        App.saveState();
+        App.applyPreferences();
+        App.renderBorderSection?.();
+        App.setExploreTab?.('places');
+      App.renderPlaces?.();
+        App.renderRestaurants?.();
+        App.showToast(`Navigație implicită: ${App.state.navApp === 'waze' ? 'Waze' : 'Google Maps'}`);
+      });
+    });
+
+    resetAllBtn?.addEventListener('click', () => {
+      if (!window.confirm(RESET_CONFIRM_MSG)) return;
+
+      App.resetState();
+      App.syncTripNotes?.();
+      App.setChecklistOpen?.(false);
+      App.setPackingOpen?.(false);
+      App.setConverterOpen?.(false);
+      App.setFuelOpen?.(false);
+      App.setParkingOpen?.(false);
+      App.setWeatherForecastOpen?.(false);
+      App.applyPreferences();
+      App.renderPlanItinerary?.();
+      App.renderDirectionView?.();
+      App.renderBorderSection?.();
+      App.setExploreTab?.('places');
+      App.renderPlaces?.();
+      App.renderRestaurants?.();
+      App.renderChecklist?.();
+      App.renderPacking?.();
+      App.syncConverterInputs?.();
+      App.syncFuelInputs?.();
+      App.renderExpenses?.();
+      App.renderParking?.();
+      App.renderWeather?.();
+      App.setActiveTab('plan');
+      App.showToast('Toate datele au fost resetate');
+    });
+  };
+
+  Object.assign(App, { initSettings });
+})();
