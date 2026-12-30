@@ -1,0 +1,31 @@
+{
+  "name": "Ghid Bucovina — La Căsuțe-n Bucovina",
+  "short_name": "Bucovina",
+  "description": "Ghid offline de vacanță (4–6 ianuarie 2027) pentru Daniel & Nicoleta — Gemenea, Suceava.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0e2f24",
+  "theme_color": "#144d3c",
+  "lang": "ro",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

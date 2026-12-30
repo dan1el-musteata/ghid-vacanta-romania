@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#144d3c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bucovina" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <title>Ghid Bucovina — La Căsuțe-n Bucovina</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar" id="top">
+      <div class="topbar-brand">
+        <div class="topbar-logo" aria-hidden="true">🏔️</div>
+        <div class="topbar-titles">
+          <h1 class="topbar-title">La Căsuțe-n Bucovina</h1>
+          <span class="topbar-subtitle" id="topbarSubtitle">4–6 ianuarie 2027 · Gemenea, SV</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="quickDrivingBtn" type="button" aria-label="Mod condus" title="Mod condus (butoane mari)">
+          🚗
+        </button>
+        <a class="icon-btn" id="quickCallBtn" href="tel:+40744590069" aria-label="Sună cazarea" title="Sună cazarea">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+          </svg>
+        </a>
+        <button class="icon-btn" id="quickThemeBtn" type="button" aria-label="Schimbă tema" title="Mod zi / noapte">
+          🌙
+        </button>
+      </div>
+    </header>
+
+    <!-- DRIVING MODE QUICK BAR (visible only in Driving Mode) -->
+    <div class="driving-bar" id="drivingBar" aria-label="Comenzi rapide mod condus">
+      <div class="driving-bar-head">
+        <span>🚗 MOD CONDUS ACTIV</span>
+        <button type="button" class="driving-exit-btn" id="exitDrivingBtn">Ieși ✕</button>
+      </div>
+      <div class="driving-actions">
+        <a class="btn btn-accent" id="drivingNavBtn" target="_blank" rel="noopener" href="#">🧭 Cazare</a>
+        <a class="btn btn-primary" href="tel:+40744590069">📞 Sună</a>
+        <button type="button" class="btn btn-soft" data-jump-tab="drum">📹 Vămi</button>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="app-content">
+
+      <!-- ================================================================
+           TAB 1: PLAN (Acasă, Program 4-6 ian., Cazare, Vreme, Notițe)
+           ================================================================ -->
+      <section class="tab-panel active" id="tab-plan" data-panel="plan">
+        <div class="hero-card">
+          <div class="hero-badges">
+            <span class="hero-pill">📅 4–6 ian. 2027 · 2 nopți</span>
+            <span class="hero-pill hero-pill-accent" id="tripStatusBadge">❄️ Vacanță în doi</span>
+          </div>
+          <h2 class="hero-title">Chișinău ↔ Gemenea</h2>
+          <p class="hero-sub">Strada Bahnă nr. 13A · Jud. Suceava, România</p>
+
+          <div class="hero-stats">
+            <div class="stat-box">
+              <span class="stat-val" id="heroStatKm">318 km</span>
+              <span class="stat-lbl">Ruta aleasă</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-val" id="heroStatTime">~5h 40m</span>
+              <span class="stat-lbl">Condus</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-val">1°…3°C</span>
+              <span class="stat-lbl">Gemenea</span>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <a class="btn btn-accent" id="heroNavBtn" target="_blank" rel="noopener" href="#">
+              🧭 Spre cazare
+            </a>
+            <a class="btn btn-glass" href="tel:+40744590069">
+              📞 Sună gazda
+            </a>
+          </div>
+        </div>
+
+        <!-- Program pe zile -->
+        <div class="section-head">
+          <h2 class="section-title">🗓️ Program sugerat</h2>
+          <span class="section-meta">3 zile în doi</span>
+        </div>
+
+        <article class="day-card">
+          <div class="day-header">
+            <h3>Luni, 4 ian. — Drum &amp; Relaxare</h3>
+            <span class="tag tag-green">Ziua 1</span>
+          </div>
+          <ul class="bullet-list">
+            <li><strong>05:30 – 06:30:</strong> Plecare din Chișinău prin Vama Sculeni (sau Albița dacă e coadă).</li>
+            <li><strong>Prânz:</strong> Check-in la <strong>La Căsuțe-n Bucovina</strong> (sună gazda cu 1–2h înainte).</li>
+            <li><strong>După-amiază:</strong> Plimbare liniștită la <strong>Codrul Secular Slătioara</strong> (7,5 km) sau relaxare la căsuță.</li>
+          </ul>
+        </article>
+
+        <article class="day-card day-accent">
+          <div class="day-header">
+            <h3>Marți, 5 ian. — Zi plină în Bucovina</h3>
+            <span class="tag tag-amber">Ziua 2</span>
+          </div>
+          <p class="muted-text" style="margin:0 0 8px;">Alege direcția preferată (se salvează automat):</p>
+          <div class="segmented" id="day2VariantControl">
+            <button type="button" class="seg-btn active" data-variant="A">🏔️ Var. A · Voroneț</button>
+            <button type="button" class="seg-btn" data-variant="B">🚂 Var. B · Mocănița</button>
+          </div>
+          <div class="variant-box" id="day2VariantBody"></div>
+          <div class="callout callout-red" style="margin-bottom:0;">
+            <span class="callout-title">⚠️ Atenție Cetatea Sucevei</span>
+            Pe <strong>6–7 ianuarie 2027 este ÎNCHISĂ</strong>! Dacă vreți s-o vedeți, mergeți doar pe <strong>5 ianuarie</strong>.
+          </div>
+        </article>
+
+        <article class="day-card day-home">
+          <div class="day-header">
+            <h3>Miercuri, 6 ian. — Spre casă</h3>
+            <span class="tag tag-blue">Ziua 3 · Boboteaza</span>
+          </div>
+          <ul class="bullet-list">
+            <li><strong>Dimineață:</strong> <strong>Salina Cacica</strong> (09:00–17:00, deschisă pe 6 ian.) sau <strong>Voroneț</strong>.</li>
+            <li><strong>La jumătate:</strong> Parc &amp; cafea la <strong>Castelul Sturdza</strong> (Miclăușeni, opțional).</li>
+            <li><strong>Înainte de vamă:</strong> <strong>Palas Mall &amp; Palatul Culturii (Iași)</strong> → Vama Sculeni → Chișinău.</li>
+          </ul>
+          <button type="button" class="btn btn-soft btn-sm btn-full" style="margin-top:10px;" data-jump-tab="drum" data-jump-dir="intors">
+            🏠 Vezi traseul complet spre casă →
+          </button>
+        </article>
+
+        <!-- Vreme & Cazare -->
+        <div class="section-head">
+          <h2 class="section-title">🏡 Cazare &amp; Vreme</h2>
+        </div>
+
+        <div class="card">
+          <div class="weather-row">
+            <div class="weather-badge">
+              <strong>1°–3°C</strong>
+              <span>4 ianuarie</span>
+            </div>
+            <div>
+              <strong style="font-size:14px;">Gura Humorului / Gemenea</strong>
+              <p class="muted-text" style="margin:3px 0 0;">
+                Cer înnorat, 15% șanse ninsoare, vânt ~14 km/h NV. Seara/dimineața sub 0°C — atenție la polei pe DJ177A.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="address-box">
+            <div class="address-text">
+              <strong>Adresă exactă:</strong><br />
+              <span id="addressText">Strada Bahnă nr 13A, Gemenea, Suceava, România</span>
+            </div>
+            <button class="btn btn-primary btn-sm" id="copyAddressBtn" type="button" style="flex-shrink:0;">
+              📋 Copiază
+            </button>
+          </div>
+          <p class="muted-text" style="margin:0 0 10px;">
+            Sună gazda cu <strong>1–2 ore înainte</strong> pentru starea drumului de acces pe Strada Bahnă și confirmarea check-in-ului.
+          </p>
+          <div class="btn-row">
+            <a class="btn btn-primary btn-sm" id="cazareNavBtn" target="_blank" rel="noopener" href="#">
+              📍 Pin cazare
+            </a>
+            <a class="btn btn-waze btn-sm" id="cazareWazeBtn" target="_blank" rel="noopener" href="#">
+              🚙 Waze cazare
+            </a>
+          </div>
+        </div>
+
+        <!-- Notițe personale salvate în localStorage -->
+        <div class="section-head">
+          <h2 class="section-title">📝 Notițe vacanță</h2>
+          <span class="section-meta" id="notesStatus">Salvat local</span>
+        </div>
+        <div class="card">
+          <textarea
+            id="tripNotes"
+            class="notes-area"
+            placeholder="Ex: Cod rezervare, ora check-in, nr. locuri Mocănița, lucruri de cumpărat din Iași..."
+            aria-label="Notițe personale de vacanță"
+          ></textarea>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           TAB 2: DRUM (Dus / Întors, Vămi live, Rovinietă)
+           ================================================================ -->
+      <section class="tab-panel" id="tab-drum" data-panel="drum">
+        <div class="segmented" id="directionControl">
+          <button type="button" class="seg-btn active" data-dir="dus">🚗 Dus (4 ian.)</button>
+          <button type="button" class="seg-btn" data-dir="intors">🏠 Întoarcere (6 ian.)</button>
+        </div>
+
+        <!-- DUS -->
+        <div id="routeDusView">
+          <div class="section-head">
+            <h2 class="section-title">🛂 Alege vama preferată</h2>
+            <span class="section-meta">Se salvează</span>
+          </div>
+
+          <div id="borderSelector"></div>
+          <div id="selectedRouteCard"></div>
+        </div>
+
+        <!-- ÎNTORS -->
+        <div id="routeIntorsView" style="display:none;">
+          <div class="card card-featured">
+            <div class="tag-row">
+              <span class="tag tag-blue">6 ianuarie · Boboteaza RO</span>
+              <span class="tag tag-amber">Ajun Crăciun stil vechi MD</span>
+            </div>
+            <h3 style="margin:0 0 4px; font-size:16.5px;">Traseu complet întoarcere</h3>
+            <p class="muted-text" style="margin:0;">327 km · ~6h 00m condus (+ opriri &amp; vamă)</p>
+
+            <div class="route-chain" id="returnRouteChain"></div>
+
+            <div class="callout callout-amber">
+              <span class="callout-title">⚠️ Trafic vamă pe 6 ianuarie</span>
+              În RO e zi liberă legală, iar în MD e Ajunul Crăciunului pe stil vechi. Verifică camerele live din Iași (Sculeni vs. Albița) ca să eviți coada de seară!
+            </div>
+
+            <div class="btn-row">
+              <a class="btn btn-primary btn-sm" id="returnMapsBtn" target="_blank" rel="noopener" href="#">
+                🗺️ Google Maps
+              </a>
+              <a class="btn btn-waze btn-sm" id="returnWazeBtn" target="_blank" rel="noopener" href="#">
+                🚙 Waze Chișinău
+              </a>
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-soft btn-full" data-jump-tab="locatii" data-jump-filter="home">
+            ✨ Vezi opririle frumoase pe drumul spre casă →
+          </button>
+        </div>
+
+        <!-- Vămi Live -->
+        <div class="section-head">
+          <h2 class="section-title">📹 Camere &amp; Trafic vamă live</h2>
+        </div>
+        <div class="card">
+          <p class="muted-text" style="margin:0 0 8px;">Verifică timpii de așteptare înainte să ieși din Chișinău sau din Iași:</p>
+          <div class="links-grid">
+            <a class="link-tile" target="_blank" rel="noopener" href="https://border.gov.md/camere-web">
+              <strong>📹 Poliția Frontieră</strong>
+              <span>border.gov.md/camere-web</span>
+            </a>
+            <a class="link-tile" target="_blank" rel="noopener" href="https://omnis.md/trafic-frontiera">
+              <strong>🚦 Timpi așteptare</strong>
+              <span>omnis.md/trafic-frontiera</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Rovinietă -->
+        <div class="section-head">
+          <h2 class="section-title">🪪 Rovinieta România</h2>
+        </div>
+        <div class="card">
+          <div class="callout callout-blue" style="margin-top:0;">
+            <span class="callout-title">ℹ️ Reguli noi (octombrie 2026)</span>
+            Tariful se calculează și după <strong>norma EURO</strong> din acte. Varianta de <strong>10 zile</strong> este optimă pentru 4–6 ianuarie. Introdu corect norma EURO pentru a nu plăti tariful maxim!
+          </div>
+          <div class="links-grid">
+            <a class="link-tile" target="_blank" rel="noopener" href="https://www.etoll.ro">
+              <strong>💳 eToll Oficial RO</strong>
+              <span>etoll.ro / app TollRo</span>
+            </a>
+            <a class="link-tile" target="_blank" rel="noopener" href="https://omnis.md">
+              <strong>📱 Omnis MD</strong>
+              <span>omnis.md / rapidasig.md</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           TAB 3: LOCAȚII (Împrejurimi, Spre casă, Favorite, Vizitate)
+           ================================================================ -->
+      <section class="tab-panel" id="tab-locatii" data-panel="locatii">
+        <div class="section-head">
+          <h2 class="section-title">🌲 Locații &amp; Obiective</h2>
+          <span class="section-meta" id="placesSummaryMeta">11 locuri</span>
+        </div>
+
+        <div class="chips-scroll" id="placesFilterBar" role="tablist" aria-label="Filtrează locații">
+          <button type="button" class="chip active" data-filter="all">Toate</button>
+          <button type="button" class="chip" data-filter="nearby">🌲 4–5 ian.</button>
+          <button type="button" class="chip" data-filter="home">🏠 6 ian.</button>
+          <button type="button" class="chip" data-filter="fav">⭐ Favorite</button>
+          <button type="button" class="chip" data-filter="visited">✓ Vizitate</button>
+        </div>
+
+        <div id="placesList"></div>
+      </section>
+
+      <!-- ================================================================
+           TAB 4: MÂNCARE (Restaurante, Cafenele, Specialități Bucovina)
+           ================================================================ -->
+      <section class="tab-panel" id="tab-mancare" data-panel="mancare">
+        <div class="section-head">
+          <h2 class="section-title">🍽️ Unde mâncați bine</h2>
+          <span class="section-meta">4 recomandări</span>
+        </div>
+
+        <div id="restaurantsList"></div>
+
+        <div class="section-head">
+          <h2 class="section-title">🥟 De încercat în Bucovina</h2>
+        </div>
+        <div class="card">
+          <div class="dish-grid">
+            <div class="dish-pill">
+              <strong>🍲 Ciorbă rădăuțeană</strong>
+              Cu smântână, usturoi și ardei iute
+            </div>
+            <div class="dish-pill">
+              <strong>🥘 Tochitură la ceaun</strong>
+              Cu mămăliguță, brânză de burduf și ou
+            </div>
+            <div class="dish-pill">
+              <strong>🐟 Păstrăv în cobză</strong>
+              Afumat în cetină de brad (specialitate locală)
+            </div>
+            <div class="dish-pill">
+              <strong>🍩 Papanași calzi</strong>
+              Cu smântână groasă și dulceață de afine
+            </div>
+          </div>
+          <div class="callout callout-green" style="margin-bottom:0; margin-top:11px;">
+            <span class="callout-title">💳 Plăți &amp; Bacșiș</span>
+            Cardurile din Moldova merg fără probleme la restaurante. Merită să aveți și ~150–250 RON cash pentru parcări, intrări la mănăstiri sau suveniruri.
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           TAB 5: UTIL (Checklist, Calculator RON/MDL, Urgențe, Setări)
+           ================================================================ -->
+      <section class="tab-panel" id="tab-util" data-panel="util">
+        <!-- Checklist -->
+        <div class="section-head">
+          <h2 class="section-title">✅ Checklist plecare</h2>
+          <button type="button" class="text-link" id="resetChecklistBtn">Resetează</button>
+        </div>
+
+        <div class="chips-scroll" id="checklistFilterBar" role="tablist" aria-label="Categorii checklist">
+          <button type="button" class="chip active" data-cl-tab="all">Toate</button>
+          <button type="button" class="chip" data-cl-tab="daniel">👨 Daniel</button>
+          <button type="button" class="chip" data-cl-tab="nicoleta">👩 Nicoleta</button>
+          <button type="button" class="chip" data-cl-tab="masina">🚗 Mașină</button>
+        </div>
+
+        <div class="card">
+          <div class="progress-header">
+            <span id="checklistProgressText">0 / 24 pregătite</span>
+            <span id="checklistPercent">0%</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" id="checklistProgressFill"></div>
+          </div>
+
+          <div id="checklistContainer"></div>
+
+          <form class="add-item-form" id="addChecklistForm">
+            <input
+              type="text"
+              id="newChecklistInput"
+              class="input-field"
+              placeholder="Adaugă în checklist..."
+              autocomplete="off"
+            />
+            <button type="submit" class="btn btn-primary btn-sm" style="flex-shrink:0;">+ Adaugă</button>
+          </form>
+        </div>
+
+        <!-- Calculator Offline RON <-> MDL -->
+        <div class="section-head">
+          <h2 class="section-title">💱 Calculator rapid RON ↔ MDL</h2>
+          <span class="section-meta">Offline</span>
+        </div>
+
+        <div class="card">
+          <div class="converter-grid">
+            <div class="conv-field">
+              <label for="convRon">RON (România)</label>
+              <input type="number" inputmode="decimal" id="convRon" class="input-field" placeholder="100" />
+            </div>
+            <div class="conv-swap" aria-hidden="true">⇄</div>
+            <div class="conv-field">
+              <label for="convMdl">MDL (Moldova)</label>
+              <input type="number" inputmode="decimal" id="convMdl" class="input-field" placeholder="395" />
+            </div>
+          </div>
+          <div class="rate-row">
+            <span>Curs salvat: <strong>1 RON =</strong></span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <input type="number" step="0.01" inputmode="decimal" id="convRate" class="input-field rate-input" aria-label="Curs RON în MDL" />
+              <strong>MDL</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contacte & Urgențe -->
+        <div class="section-head">
+          <h2 class="section-title">🆘 Contacte rapide</h2>
+        </div>
+        <div class="card">
+          <div class="btn-row" style="margin-top:0;">
+            <a class="btn btn-danger-soft btn-sm" href="tel:112">🚨 Urgențe RO (112)</a>
+            <a class="btn btn-primary btn-sm" href="tel:+40744590069">🏡 Cazare Gemenea</a>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-soft btn-sm" href="tel:+40755085618">🚂 Mocănița Huțulca</a>
+            <a class="btn btn-soft btn-sm" href="tel:+40742772505">🎿 Pârtia Șoimul</a>
+          </div>
+        </div>
+
+        <!-- Setări aplicație (salvate în localStorage) -->
+        <div class="section-head">
+          <h2 class="section-title">⚙️ Setări aplicație</h2>
+          <span class="section-meta">LocalStorage</span>
+        </div>
+
+        <div class="card">
+          <div class="setting-row">
+            <div class="setting-label">
+              <strong>🚗 Mod condus</strong>
+              <span>Contrast mare &amp; butoane extra-înalte (54px) în suportul auto</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="settingDriving" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label">
+              <strong>🌙 Mod noapte</strong>
+              <span>Mai confortabil la condus pe întuneric</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="settingDark" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-label">
+              <strong>🔠 Text mărit</strong>
+              <span>Citire mai ușoară pe ecranul telefonului</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="settingLargeFont" />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-row" style="flex-direction:column; align-items:stretch; gap:8px;">
+            <div class="setting-label">
+              <strong>🧭 Navigație principală preferată</strong>
+              <span>Schimbă butonul principal de navigație (Maps / Waze)</span>
+            </div>
+            <div class="segmented" id="settingNavApp" style="margin-bottom:0;">
+              <button type="button" class="seg-btn active" data-nav="google">🗺️ Google Maps</button>
+              <button type="button" class="seg-btn" data-nav="waze">🚙 Waze</button>
+            </div>
+          </div>
+
+          <div class="setting-row" style="flex-direction:column; align-items:stretch; gap:8px;">
+            <div class="setting-label">
+              <strong>📲 Aplicație Offline (PWA)</strong>
+              <span id="pwaStatusText">Se verifică suportul offline...</span>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm btn-full" id="pwaInstallBtn" style="display:none;">
+              📲 Instalează aplicația pe telefon
+            </button>
+          </div>
+
+          <div class="setting-row" style="border-bottom:none; padding-top:14px;">
+            <button type="button" class="btn btn-danger-soft btn-sm btn-full" id="resetAllBtn">
+              🗑️ Resetează toate datele salvate
+            </button>
+          </div>
+        </div>
+
+        <footer class="app-footer">
+          Ghid offline mobil (v4 · 4–6 ianuarie 2027) · Vacanță superbă în Bucovina! 🏔️
+        </footer>
+      </section>
+    </main>
+
+    <!-- FLOATING BACK TO TOP -->
+    <button type="button" id="backToTop" class="back-to-top" aria-label="Înapoi sus" title="Înapoi sus">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 15l-6-6-6 6"/>
+      </svg>
+    </button>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <!-- BOTTOM TAB BAR -->
+    <nav class="tabbar" aria-label="Navigare principală">
+      <button type="button" class="tab-btn active" data-tab="plan">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <span>Plan</span>
+      </button>
+
+      <button type="button" class="tab-btn" data-tab="drum">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19L8 5"/>
+          <path d="M20 19L16 5"/>
+          <line x1="12" y1="6" x2="12" y2="9"/>
+          <line x1="12" y1="12" x2="12" y2="15"/>
+          <line x1="12" y1="18" x2="12" y2="20"/>
+        </svg>
+        <span>Drum</span>
+      </button>
+
+      <button type="button" class="tab-btn" data-tab="locatii">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+        <span>Locații</span>
+      </button>
+
+      <button type="button" class="tab-btn" data-tab="mancare">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/>
+          <path d="M7 2v20"/>
+          <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+        </svg>
+        <span>Mâncare</span>
+      </button>
+
+      <button type="button" class="tab-btn" data-tab="util">
+        <span class="tab-badge hidden" id="checklistTabBadge">0</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 11l3 3L22 4"/>
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+        </svg>
+        <span>Util</span>
+      </button>
+    </nav>
+  </div>
+
+  <script src="js/data.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>

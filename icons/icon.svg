@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0e2f24" />
+      <stop offset="55%" stop-color="#18513f" />
+      <stop offset="100%" stop-color="#246c54" />
+    </linearGradient>
+    <linearGradient id="snow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#dcece5" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <circle cx="384" cy="126" r="42" fill="#f0a85b" opacity="0.9" />
+  <path d="M68 388 L194 186 L282 318 L342 224 L444 388 Z" fill="#10362a" opacity="0.55" />
+  <path d="M84 394 L208 176 L332 394 Z" fill="#2b8466" />
+  <path d="M208 176 L167 248 L192 238 L208 256 L226 238 L249 248 Z" fill="url(#snow)" />
+  <path d="M222 394 L334 216 L432 394 Z" fill="#1f6a51" />
+  <path d="M334 216 L300 270 L322 262 L334 276 L350 262 L368 270 Z" fill="url(#snow)" />
+  <!-- Cabin -->
+  <rect x="206" y="328" width="100" height="66" rx="8" fill="#e28336" />
+  <path d="M190 334 L256 280 L322 334 Z" fill="#ffffff" />
+  <rect x="242" y="352" width="28" height="42" rx="4" fill="#14362b" />
+  <rect x="218" y="346" width="16" height="16" rx="3" fill="#fff3c4" />
+  <rect x="278" y="346" width="16" height="16" rx="3" fill="#fff3c4" />
+</svg>

@@ -1,0 +1,1049 @@
+/* ==========================================================================
+   Ghid Vacanță Bucovina — Logica aplicației & Persistență LocalStorage
+   Funcționează 100% offline (inclusiv deschis direct prin file:// pe telefon)
+   ========================================================================== */
+
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'gemenea_guide_state_v4';
+  var DATA = window.GUIDE_DATA;
+
+  var DEFAULT_STATE = {
+    theme: 'light',
+    fontSize: 'normal',
+    drivingMode: false,
+    navApp: 'google',
+    activeTab: 'plan',
+    tripDirection: 'dus',
+    selectedBorder: 'sculeni',
+    day2Variant: 'A',
+    placesFilter: 'all',
+    checklistTab: 'all',
+    favorites: {},
+    visited: {},
+    checklist: {},
+    customChecklist: [],
+    notes: '',
+    exchangeRate: 3.95,
+    lastRonAmount: '100'
+  };
+
+  /* ------------------------------------------------------------------------
+     1. State Management (LocalStorage + Migrare din v3)
+     ------------------------------------------------------------------------ */
+  function loadState() {
+    var saved = {};
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        saved = JSON.parse(raw) || {};
+      } else {
+        // Migrare automată din versiunea anterioară dacă există
+        var oldTheme = localStorage.getItem('gemenea_theme');
+        if (oldTheme === 'dark' || oldTheme === 'light') saved.theme = oldTheme;
+        var oldCheck = localStorage.getItem('gemenea_checklist_v1');
+        if (oldCheck) saved.checklist = JSON.parse(oldCheck) || {};
+      }
+    } catch (e) {
+      saved = {};
+    }
+
+    return Object.assign({}, DEFAULT_STATE, saved, {
+      favorites: Object.assign({}, saved.favorites),
+      visited: Object.assign({}, saved.visited),
+      checklist: Object.assign({}, saved.checklist),
+      customChecklist: Array.isArray(saved.customChecklist) ? saved.customChecklist : []
+    });
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      // Ignoră în mod privat / storage restricționat
+    }
+  }
+
+  var state = loadState();
+
+  /* ------------------------------------------------------------------------
+     2. Helpers (Toast, Waze URL, Escape HTML)
+     ------------------------------------------------------------------------ */
+  var toastTimer = null;
+  var toastEl = document.getElementById('toast');
+
+  function showToast(message) {
+    if (!toastEl) return;
+    toastEl.textContent = message;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove('show');
+    }, 2000);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function getWazeUrl(lat, lng) {
+    return 'https://waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes';
+  }
+
+  function getNavLink(googleUrl, wazeUrl) {
+    return state.navApp === 'waze' ? wazeUrl : googleUrl;
+  }
+
+  function getNavLabel(googleText, wazeText) {
+    return state.navApp === 'waze' ? wazeText : googleText;
+  }
+
+  /* ------------------------------------------------------------------------
+     3. Theme, Font Size & Topbar
+     ------------------------------------------------------------------------ */
+  var quickThemeBtn = document.getElementById('quickThemeBtn');
+  var quickDrivingBtn = document.getElementById('quickDrivingBtn');
+  var exitDrivingBtn = document.getElementById('exitDrivingBtn');
+  var settingDriving = document.getElementById('settingDriving');
+  var settingDark = document.getElementById('settingDark');
+  var settingLargeFont = document.getElementById('settingLargeFont');
+  var metaThemeColor = document.querySelector('meta[name="theme-color"]');
+
+  function applyPreferences() {
+    var isDark = state.theme === 'dark';
+    var isDriving = !!state.drivingMode;
+    document.body.classList.toggle('dark', isDark);
+    document.body.classList.toggle('font-large', state.fontSize === 'large');
+    document.body.classList.toggle('driving-mode', isDriving);
+
+    if (quickThemeBtn) {
+      quickThemeBtn.textContent = isDark ? '☀️' : '🌙';
+      quickThemeBtn.setAttribute('aria-label', isDark ? 'Activează mod zi' : 'Activează mod noapte');
+    }
+    if (quickDrivingBtn) {
+      quickDrivingBtn.classList.toggle('active-mode', isDriving);
+      quickDrivingBtn.setAttribute('aria-pressed', isDriving ? 'true' : 'false');
+    }
+    if (settingDriving) settingDriving.checked = isDriving;
+    if (settingDark) settingDark.checked = isDark;
+    if (settingLargeFont) settingLargeFont.checked = state.fontSize === 'large';
+    if (metaThemeColor) metaThemeColor.setAttribute('content', isDark ? '#15211d' : '#144d3c');
+
+    // Actualizează selectorul de navigație
+    var navBtns = document.querySelectorAll('#settingNavApp .seg-btn');
+    navBtns.forEach(function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-nav') === state.navApp);
+    });
+
+    updateHeroAndAccommodationLinks();
+  }
+
+  /* ------------------------------------------------------------------------
+     4. Tabs Navigation
+     ------------------------------------------------------------------------ */
+  var TAB_SUBTITLES = {
+    plan: '4–6 ianuarie 2027 · Gemenea, SV',
+    drum: 'Trasee, Vămi live & Rovinietă',
+    locatii: 'Obiective 4–5 ian. & opriri spre casă',
+    mancare: 'Restaurante & specialități Bucovina',
+    util: 'Checklist, Calculator & Setări'
+  };
+
+  var topbarSubtitle = document.getElementById('topbarSubtitle');
+
+  function setActiveTab(tabId, skipScroll) {
+    if (!TAB_SUBTITLES[tabId]) tabId = 'plan';
+    state.activeTab = tabId;
+    saveState();
+
+    document.querySelectorAll('.tab-panel').forEach(function (panel) {
+      panel.classList.toggle('active', panel.getAttribute('data-panel') === tabId);
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(function (btn) {
+      var active = btn.getAttribute('data-tab') === tabId;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+
+    if (topbarSubtitle) {
+      topbarSubtitle.textContent = TAB_SUBTITLES[tabId];
+    }
+
+    if (!skipScroll) {
+      window.scrollTo(0, 0);
+    }
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      setActiveTab(btn.getAttribute('data-tab'));
+    });
+  });
+
+  // Butoane interne de salt între tab-uri
+  document.addEventListener('click', function (e) {
+    var jumpBtn = e.target.closest('[data-jump-tab]');
+    if (!jumpBtn) return;
+
+    var targetTab = jumpBtn.getAttribute('data-jump-tab');
+    var targetDir = jumpBtn.getAttribute('data-jump-dir');
+    var targetFilter = jumpBtn.getAttribute('data-jump-filter');
+
+    if (targetDir) {
+      state.tripDirection = targetDir;
+      renderDirectionView();
+    }
+    if (targetFilter) {
+      state.placesFilter = targetFilter;
+      renderPlaces();
+    }
+    setActiveTab(targetTab);
+  });
+
+  /* ------------------------------------------------------------------------
+     5. Tab 1: Plan, Hero, Countdown, Day 2 Variant & Notes
+     ------------------------------------------------------------------------ */
+  function updateTripStatusBadge() {
+    var badge = document.getElementById('tripStatusBadge');
+    if (!badge) return;
+
+    var now = new Date();
+    var start = new Date(2027, 0, 4); // 4 ianuarie 2027
+    var end = new Date(2027, 0, 6, 23, 59, 59);
+    var todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    var diffDays = Math.round((start - todayMidnight) / 86400000);
+
+    if (diffDays > 1) {
+      badge.textContent = '⏳ Peste ' + diffDays + ' zile';
+    } else if (diffDays === 1) {
+      badge.textContent = '🚗 Plecare mâine!';
+    } else if (now >= start && now <= end) {
+      badge.textContent = '🏔️ În vacanță acum!';
+    } else {
+      badge.textContent = '❄️ Vacanță în doi';
+    }
+  }
+
+  function updateHeroAndAccommodationLinks() {
+    var border = DATA.borders[state.selectedBorder] || DATA.borders.sculeni;
+    var acc = DATA.accommodation;
+
+    var heroKm = document.getElementById('heroStatKm');
+    var heroTime = document.getElementById('heroStatTime');
+    if (heroKm) heroKm.textContent = border.km;
+    if (heroTime) heroTime.textContent = border.time.replace(' + vamă', '');
+
+    var heroNavBtn = document.getElementById('heroNavBtn');
+    if (heroNavBtn) {
+      heroNavBtn.href = getNavLink(border.mapsUrl, acc.wazeUrl);
+      heroNavBtn.textContent = getNavLabel('🧭 Spre Gemenea', '🚙 Waze Gemenea');
+    }
+
+    var drivingNavBtn = document.getElementById('drivingNavBtn');
+    if (drivingNavBtn) {
+      drivingNavBtn.href = getNavLink(border.mapsUrl, acc.wazeUrl);
+      drivingNavBtn.textContent = getNavLabel('🧭 Cazare', '🚙 Waze');
+    }
+
+    var cazareNavBtn = document.getElementById('cazareNavBtn');
+    if (cazareNavBtn) {
+      cazareNavBtn.href = acc.mapsPin;
+    }
+
+    var cazareWazeBtn = document.getElementById('cazareWazeBtn');
+    if (cazareWazeBtn) {
+      cazareWazeBtn.href = acc.wazeUrl;
+    }
+  }
+
+  function renderDay2Variant() {
+    var isA = state.day2Variant !== 'B';
+    document.querySelectorAll('#day2VariantControl .seg-btn').forEach(function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-variant') === (isA ? 'A' : 'B'));
+    });
+
+    var container = document.getElementById('day2VariantBody');
+    if (!container) return;
+
+    if (isA) {
+      container.innerHTML =
+        '<strong>Nord-Est · Gura Humorului &amp; Pârtie:</strong>' +
+        '<ul class="bullet-list" style="margin-top:6px;">' +
+        '<li><strong>Dimineața:</strong> Mănăstirea Voroneț (25,8 km)</li>' +
+        '<li><strong>Prânz:</strong> La Ceaune sau Casa Humor</li>' +
+        '<li><strong>După-amiaza:</strong> Telescaun – Pârtia Șoimul &amp; Parcul Ariniș (26,6 km) → Mănăstirea Humorului (29,2 km)</li>' +
+        '</ul>' +
+        '<button type="button" class="btn btn-soft btn-sm btn-full" style="margin-top:10px;" data-jump-tab="locatii" data-jump-filter="nearby">📍 Deschide locațiile din zonă</button>';
+    } else {
+      container.innerHTML =
+        '<strong>Nord-Vest · Romantic &amp; Trenul Luminilor:</strong>' +
+        '<ul class="bullet-list" style="margin-top:6px;">' +
+        '<li><strong>Dimineața:</strong> Muzeul Oului Vama (21 km, deschis până la 15:30)</li>' +
+        '<li><strong>Prânz:</strong> Mănăstirea Moldovița (35,7 km)</li>' +
+        '<li><strong>Ora 16:00:</strong> <strong>Mocănița Huțulca – Trenul Luminilor</strong> (40,4 km, tren iluminat festiv!)</li>' +
+        '</ul>' +
+        '<button type="button" class="btn btn-soft btn-sm btn-full" style="margin-top:10px;" data-jump-tab="locatii" data-jump-filter="nearby">🚂 Vezi detalii &amp; bilete Mocănița</button>';
+    }
+  }
+
+  document.querySelectorAll('#day2VariantControl .seg-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.day2Variant = btn.getAttribute('data-variant');
+      saveState();
+      renderDay2Variant();
+      showToast('Plan Ziua 2: Varianta ' + state.day2Variant + ' salvată');
+    });
+  });
+
+  // Copy Address
+  var copyAddressBtn = document.getElementById('copyAddressBtn');
+  if (copyAddressBtn) {
+    copyAddressBtn.addEventListener('click', function () {
+      var text = DATA.accommodation.address;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          showToast('📋 Adresa cazării a fost copiată!');
+        });
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('📋 Adresa cazării a fost copiată!');
+        } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    });
+  }
+
+  // Personal Trip Notes
+  var tripNotesEl = document.getElementById('tripNotes');
+  var notesStatusEl = document.getElementById('notesStatus');
+  var notesSaveTimer = null;
+
+  if (tripNotesEl) {
+    tripNotesEl.value = state.notes || '';
+    tripNotesEl.addEventListener('input', function () {
+      state.notes = tripNotesEl.value;
+      if (notesStatusEl) notesStatusEl.textContent = 'Se salvează...';
+      clearTimeout(notesSaveTimer);
+      notesSaveTimer = setTimeout(function () {
+        saveState();
+        if (notesStatusEl) notesStatusEl.textContent = 'Salvat local ✓';
+      }, 350);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     6. Tab 2: Drum (Dus / Întors & Border Selector)
+     ------------------------------------------------------------------------ */
+  function renderDirectionView() {
+    var isDus = state.tripDirection !== 'intors';
+    document.querySelectorAll('#directionControl .seg-btn').forEach(function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-dir') === (isDus ? 'dus' : 'intors'));
+    });
+
+    var dusView = document.getElementById('routeDusView');
+    var intorsView = document.getElementById('routeIntorsView');
+    if (dusView) dusView.style.display = isDus ? 'block' : 'none';
+    if (intorsView) intorsView.style.display = isDus ? 'none' : 'block';
+
+    var retChain = document.getElementById('returnRouteChain');
+    var retMaps = document.getElementById('returnMapsBtn');
+    var retWaze = document.getElementById('returnWazeBtn');
+    if (retChain) retChain.innerHTML = DATA.returnRoute.chain;
+    if (retMaps) retMaps.href = DATA.returnRoute.mapsUrl;
+    if (retWaze) retWaze.href = DATA.returnRoute.wazeChisinauUrl;
+  }
+
+  document.querySelectorAll('#directionControl .seg-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.tripDirection = btn.getAttribute('data-dir');
+      saveState();
+      renderDirectionView();
+    });
+  });
+
+  function renderBorderSection() {
+    var selectorEl = document.getElementById('borderSelector');
+    var detailEl = document.getElementById('selectedRouteCard');
+    if (!selectorEl || !detailEl) return;
+
+    var keys = ['sculeni', 'albita', 'costesti'];
+    selectorEl.innerHTML = keys.map(function (key) {
+      var b = DATA.borders[key];
+      var selected = state.selectedBorder === key;
+      return (
+        '<div class="border-option' + (selected ? ' selected' : '') + '" data-border="' + key + '" role="button" tabindex="0">' +
+        '  <div class="border-option-head">' +
+        '    <span class="border-name">' + (selected ? '✓ ' : '') + b.name + '</span>' +
+        '    <span class="border-stats">' + b.km + ' · ' + b.time.replace(' + vamă', '') + '</span>' +
+        '  </div>' +
+        '  <p class="border-desc">' + b.quality + ' · <span class="tag ' + b.badgeClass + '" style="padding:2px 7px;">' + b.badge + '</span></p>' +
+        '</div>'
+      );
+    }).join('');
+
+    var active = DATA.borders[state.selectedBorder] || DATA.borders.sculeni;
+    var notesHtml = active.notes.map(function (n) {
+      return '<li>' + n + '</li>';
+    }).join('');
+
+    var primaryBtnHref = getNavLink(active.mapsUrl, DATA.accommodation.wazeUrl);
+    var primaryBtnLabel = getNavLabel('🗺️ Traseu Google Maps', '🚙 Navighează cu Waze');
+    var secondaryBtnHref = state.navApp === 'waze' ? active.mapsUrl : active.wazeBorderUrl;
+    var secondaryBtnLabel = state.navApp === 'waze' ? '🗺️ Google Maps' : '🚙 Waze Vamă';
+    var secondaryBtnCls = state.navApp === 'waze' ? 'btn-soft' : 'btn-waze';
+
+    detailEl.innerHTML =
+      '<div class="card card-featured">' +
+      '  <div class="tag-row">' +
+      '    <span class="tag ' + active.badgeClass + '">' + active.badge + '</span>' +
+      '    <span class="tag tag-blue">' + active.km + ' · ' + active.time + '</span>' +
+      '  </div>' +
+      '  <h3 style="margin:0 0 6px; font-size:16.5px;">' + active.name + '</h3>' +
+      '  <div class="route-chain">' + active.chain + '</div>' +
+      '  <ul class="bullet-list">' + notesHtml + '</ul>' +
+      '  <div class="callout callout-amber" style="margin-bottom:12px;">' +
+      '    <span class="callout-title">⚠️ Atenție pe traseu</span>' +
+      '    ' + active.warning +
+      '  </div>' +
+      '  <div class="btn-row">' +
+      '    <a class="btn btn-primary btn-sm" target="_blank" rel="noopener" href="' + primaryBtnHref + '">' + primaryBtnLabel + '</a>' +
+      '    <a class="btn ' + secondaryBtnCls + ' btn-sm" target="_blank" rel="noopener" href="' + secondaryBtnHref + '">' + secondaryBtnLabel + '</a>' +
+      '  </div>' +
+      '</div>';
+
+    selectorEl.querySelectorAll('.border-option').forEach(function (card) {
+      card.addEventListener('click', function () {
+        state.selectedBorder = card.getAttribute('data-border');
+        saveState();
+        renderBorderSection();
+        updateHeroAndAccommodationLinks();
+        showToast('Vamă selectată: ' + DATA.borders[state.selectedBorder].name);
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     7. Tab 3 & Tab 4: Place & Restaurant Card Renderer (Fav / Visited / Maps / Waze / Call)
+     ------------------------------------------------------------------------ */
+  function buildPlaceCardHtml(item, isRestaurant) {
+    var isFav = !!state.favorites[item.id];
+    var isVisited = !!state.visited[item.id];
+
+    var cardClasses = ['place-card'];
+    if (item.highlight) cardClasses.push('is-highlight');
+    if (item.warning) cardClasses.push('is-warning');
+    if (isVisited) cardClasses.push('is-visited');
+
+    var tagsHtml = (item.tags || []).map(function (t) {
+      return '<span class="tag ' + t.cls + '">' + t.text + '</span>';
+    }).join('');
+
+    if (isVisited) {
+      tagsHtml = '<span class="tag tag-green">✓ Vizitat</span>' + tagsHtml;
+    }
+
+    var wazeHref = getWazeUrl(item.lat, item.lng);
+    var primaryHref = getNavLink(item.mapsDir, wazeHref);
+    var primaryLabel = getNavLabel('🧭 Traseu Maps', '🚙 Waze');
+    var altHref = state.navApp === 'waze' ? item.mapsDir : wazeHref;
+    var altLabel = state.navApp === 'waze' ? '🗺️ Maps' : '🚙 Waze';
+    var altCls = state.navApp === 'waze' ? 'btn-soft' : 'btn-waze';
+
+    var actionButtons = '';
+    if (item.phone) {
+      actionButtons =
+        '<div class="btn-row-3">' +
+        '  <a class="btn btn-primary btn-sm" target="_blank" rel="noopener" href="' + primaryHref + '">' + primaryLabel + '</a>' +
+        '  <a class="btn ' + altCls + ' btn-sm" target="_blank" rel="noopener" href="' + altHref + '">' + altLabel + '</a>' +
+        '  <a class="btn btn-soft btn-sm" href="tel:' + item.phone + '" aria-label="Sună" title="' + (isRestaurant ? 'Sună pentru rezervare' : 'Sună') + '">📞</a>' +
+        '</div>';
+    } else {
+      actionButtons =
+        '<div class="btn-row">' +
+        '  <a class="btn btn-primary btn-sm" target="_blank" rel="noopener" href="' + primaryHref + '">' + primaryLabel + '</a>' +
+        '  <a class="btn ' + altCls + ' btn-sm" target="_blank" rel="noopener" href="' + altHref + '">' + altLabel + '</a>' +
+        '</div>';
+    }
+
+    return (
+      '<article class="' + cardClasses.join(' ') + '" data-item-id="' + item.id + '">' +
+      (tagsHtml ? '<div class="tag-row">' + tagsHtml + '</div>' : '') +
+      '  <div class="place-top">' +
+      '    <h3 class="place-title">' + item.icon + ' ' + item.name + '</h3>' +
+      '    <div class="place-quick-actions">' +
+      '      <button type="button" class="mini-toggle ' + (isFav ? 'fav-active' : '') + '" data-action="fav" data-id="' + item.id + '" aria-label="Salvează la favorite" title="Favorit">' + (isFav ? '★' : '☆') + '</button>' +
+      '      <button type="button" class="mini-toggle ' + (isVisited ? 'visited-active' : '') + '" data-action="visited" data-id="' + item.id + '" aria-label="Marchează ca vizitat" title="Vizitat">✓</button>' +
+      '    </div>' +
+      '  </div>' +
+      '  <div class="place-submeta">' +
+      '    <span class="dist-pill">' + item.distance + '</span>' +
+      '    <span class="dir-text">🧭 ' + item.direction + '</span>' +
+      '  </div>' +
+      '  <p class="place-desc">' + item.description + '</p>' +
+      '  <div class="place-info-bar">' + item.meta + '</div>' +
+      '  ' + actionButtons +
+      '</article>'
+    );
+  }
+
+  function renderPlaces() {
+    var listEl = document.getElementById('placesList');
+    var summaryEl = document.getElementById('placesSummaryMeta');
+    if (!listEl) return;
+
+    var filter = state.placesFilter || 'all';
+
+    // Update filter chip counts & active state
+    var counts = {
+      all: DATA.places.length,
+      nearby: DATA.places.filter(function (p) { return p.category === 'nearby'; }).length,
+      home: DATA.places.filter(function (p) { return p.category === 'home'; }).length,
+      fav: DATA.places.filter(function (p) { return !!state.favorites[p.id]; }).length,
+      visited: DATA.places.filter(function (p) { return !!state.visited[p.id]; }).length
+    };
+
+    var labels = {
+      all: 'Toate',
+      nearby: '🌲 4–5 ian.',
+      home: '🏠 6 ian.',
+      fav: '⭐ Favorite',
+      visited: '✓ Vizitate'
+    };
+
+    document.querySelectorAll('#placesFilterBar .chip').forEach(function (chip) {
+      var f = chip.getAttribute('data-filter');
+      chip.classList.toggle('active', f === filter);
+      chip.innerHTML = labels[f] + ' <span class="chip-count">(' + counts[f] + ')</span>';
+    });
+
+    var filtered = DATA.places.filter(function (p) {
+      if (filter === 'nearby') return p.category === 'nearby';
+      if (filter === 'home') return p.category === 'home';
+      if (filter === 'fav') return !!state.favorites[p.id];
+      if (filter === 'visited') return !!state.visited[p.id];
+      return true;
+    });
+
+    if (summaryEl) {
+      summaryEl.textContent = filtered.length + (filtered.length === 1 ? ' loc' : ' locuri');
+    }
+
+    if (filtered.length === 0) {
+      var emptyMsg = filter === 'fav'
+        ? 'Nu ai adăugat încă locații la favorite. Apasă pe ☆ pe orice loc care vă place!'
+        : 'Nu ați marcat încă nicio locație ca vizitată. Apasă pe ✓ după ce ajungeți acolo!';
+      listEl.innerHTML = '<div class="empty-state">' + emptyMsg + '</div>';
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(function (p) {
+      return buildPlaceCardHtml(p, false);
+    }).join('');
+  }
+
+  function renderRestaurants() {
+    var listEl = document.getElementById('restaurantsList');
+    if (!listEl) return;
+
+    listEl.innerHTML = DATA.restaurants.map(function (r) {
+      return buildPlaceCardHtml(r, true);
+    }).join('');
+  }
+
+  // Filter chips click
+  document.querySelectorAll('#placesFilterBar .chip').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      state.placesFilter = chip.getAttribute('data-filter');
+      saveState();
+      renderPlaces();
+    });
+  });
+
+  // Delegated click for Favorite & Visited buttons
+  document.addEventListener('click', function (e) {
+    var toggleBtn = e.target.closest('.mini-toggle[data-action]');
+    if (!toggleBtn) return;
+
+    var action = toggleBtn.getAttribute('data-action');
+    var id = toggleBtn.getAttribute('data-id');
+
+    if (action === 'fav') {
+      state.favorites[id] = !state.favorites[id];
+      saveState();
+      showToast(state.favorites[id] ? '⭐ Salvat la favorite' : 'Scos din favorite');
+    } else if (action === 'visited') {
+      state.visited[id] = !state.visited[id];
+      saveState();
+      showToast(state.visited[id] ? '✓ Marcat ca vizitat!' : 'Demarcat ca vizitat');
+    }
+
+    renderPlaces();
+    renderRestaurants();
+  });
+
+  /* ------------------------------------------------------------------------
+     8. Tab 5: Interactive Checklist (Daniel / Nicoleta / Mașină) + Custom Items
+     ------------------------------------------------------------------------ */
+  var CHECKLIST_META = {
+    all: { label: 'Toate', placeholder: 'Adaugă în checklist (Mașină)...' },
+    daniel: { label: '👨 Daniel', placeholder: 'Adaugă în bagajul lui Daniel...' },
+    nicoleta: { label: '👩 Nicoleta', placeholder: 'Adaugă în bagajul Nicoletei...' },
+    masina: { label: '🚗 Mașină', placeholder: 'Adaugă pentru Mașină & Acte...' }
+  };
+
+  function getCategoryShortLabel(cat) {
+    if (cat === 'daniel') return 'Daniel';
+    if (cat === 'nicoleta') return 'Nicoleta';
+    return 'Mașină';
+  }
+
+  function renderChecklist() {
+    var container = document.getElementById('checklistContainer');
+    var progressText = document.getElementById('checklistProgressText');
+    var progressPercent = document.getElementById('checklistPercent');
+    var progressFill = document.getElementById('checklistProgressFill');
+    var tabBadge = document.getElementById('checklistTabBadge');
+    var inputEl = document.getElementById('newChecklistInput');
+    if (!container) return;
+
+    var activeCat = state.checklistTab || 'all';
+    if (!CHECKLIST_META[activeCat]) activeCat = 'all';
+
+    // Calcul totaluri pe categorii + global
+    var stats = {
+      all: { done: 0, total: 0 },
+      daniel: { done: 0, total: 0 },
+      nicoleta: { done: 0, total: 0 },
+      masina: { done: 0, total: 0 }
+    };
+
+    DATA.checklistGroups.forEach(function (group) {
+      var cat = group.category || 'masina';
+      group.items.forEach(function (item) {
+        var checked = !!state.checklist[item.id];
+        stats.all.total++;
+        stats[cat].total++;
+        if (checked) {
+          stats.all.done++;
+          stats[cat].done++;
+        }
+      });
+    });
+
+    state.customChecklist.forEach(function (item) {
+      var cat = item.category || 'masina';
+      if (!stats[cat]) cat = 'masina';
+      stats.all.total++;
+      stats[cat].total++;
+      if (item.done) {
+        stats.all.done++;
+        stats[cat].done++;
+      }
+    });
+
+    // Actualizare chip-uri filtru checklist
+    document.querySelectorAll('#checklistFilterBar .chip').forEach(function (chip) {
+      var key = chip.getAttribute('data-cl-tab');
+      chip.classList.toggle('active', key === activeCat);
+      chip.innerHTML = CHECKLIST_META[key].label + ' <span class="chip-count">(' + stats[key].done + '/' + stats[key].total + ')</span>';
+    });
+
+    if (inputEl) {
+      inputEl.placeholder = CHECKLIST_META[activeCat].placeholder;
+    }
+
+    // Randare grupuri vizibile
+    var html = '';
+    DATA.checklistGroups.forEach(function (group) {
+      var cat = group.category || 'masina';
+      if (activeCat !== 'all' && cat !== activeCat) return;
+
+      html += '<div class="check-group-title">' + group.title + '</div>';
+      group.items.forEach(function (item) {
+        var checked = !!state.checklist[item.id];
+        html +=
+          '<label class="check-item' + (checked ? ' done' : '') + '">' +
+          '  <input type="checkbox" data-check-id="' + item.id + '"' + (checked ? ' checked' : '') + ' />' +
+          '  <span class="check-body">' +
+          '    <span class="check-main">' + escapeHtml(item.text) + '</span>' +
+          (item.sub ? '<span class="check-sub">' + escapeHtml(item.sub) + '</span>' : '') +
+          '  </span>' +
+          '</label>';
+      });
+    });
+
+    var visibleCustom = state.customChecklist.filter(function (item) {
+      var cat = item.category || 'masina';
+      return activeCat === 'all' || cat === activeCat;
+    });
+
+    if (visibleCustom.length > 0) {
+      html += '<div class="check-group-title">✨ Adăugate de voi</div>';
+      visibleCustom.forEach(function (item) {
+        var cat = item.category || 'masina';
+        var catBadge = activeCat === 'all'
+          ? '<span class="check-cat-tag">' + getCategoryShortLabel(cat) + '</span>'
+          : '';
+        html +=
+          '<div class="check-item' + (item.done ? ' done' : '') + '">' +
+          '  <input type="checkbox" data-custom-id="' + item.id + '"' + (item.done ? ' checked' : '') + ' />' +
+          '  <span class="check-body">' +
+          '    <span class="check-main">' + escapeHtml(item.text) + catBadge + '</span>' +
+          '  </span>' +
+          '  <button type="button" class="check-del" data-del-custom="' + item.id + '" aria-label="Șterge">✕</button>' +
+          '</div>';
+      });
+    }
+
+    container.innerHTML = html;
+
+    // Bara de progres pentru tab-ul curent de checklist
+    var cur = stats[activeCat];
+    var pct = cur.total ? Math.round((cur.done / cur.total) * 100) : 0;
+    var labelPrefix = activeCat === 'all' ? 'Total: ' : getCategoryShortLabel(activeCat) + ': ';
+    if (progressText) progressText.textContent = labelPrefix + cur.done + ' / ' + cur.total + ' pregătite';
+    if (progressPercent) progressPercent.textContent = pct + '%';
+    if (progressFill) progressFill.style.width = pct + '%';
+
+    // Badge pe tab-ul Util arată câte elemente au rămas în total
+    var remaining = stats.all.total - stats.all.done;
+    if (tabBadge) {
+      tabBadge.textContent = remaining;
+      tabBadge.classList.toggle('hidden', remaining <= 0);
+    }
+  }
+
+  document.querySelectorAll('#checklistFilterBar .chip').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      state.checklistTab = chip.getAttribute('data-cl-tab');
+      saveState();
+      renderChecklist();
+    });
+  });
+
+  var checklistContainer = document.getElementById('checklistContainer');
+  if (checklistContainer) {
+    checklistContainer.addEventListener('change', function (e) {
+      var cb = e.target;
+      if (cb.type !== 'checkbox') return;
+
+      var defaultId = cb.getAttribute('data-check-id');
+      var customId = cb.getAttribute('data-custom-id');
+
+      if (defaultId) {
+        state.checklist[defaultId] = cb.checked;
+      } else if (customId) {
+        var found = state.customChecklist.find(function (i) { return i.id === customId; });
+        if (found) found.done = cb.checked;
+      }
+      saveState();
+      renderChecklist();
+    });
+
+    checklistContainer.addEventListener('click', function (e) {
+      var delBtn = e.target.closest('[data-del-custom]');
+      if (!delBtn) return;
+      var id = delBtn.getAttribute('data-del-custom');
+      state.customChecklist = state.customChecklist.filter(function (i) { return i.id !== id; });
+      saveState();
+      renderChecklist();
+      showToast('Element șters din checklist');
+    });
+  }
+
+  var addChecklistForm = document.getElementById('addChecklistForm');
+  var newChecklistInput = document.getElementById('newChecklistInput');
+  if (addChecklistForm && newChecklistInput) {
+    addChecklistForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var text = newChecklistInput.value.trim();
+      if (!text) return;
+      var targetCat = state.checklistTab === 'all' ? 'masina' : state.checklistTab;
+      state.customChecklist.push({
+        id: 'custom_' + Date.now(),
+        text: text,
+        category: targetCat,
+        done: false
+      });
+      newChecklistInput.value = '';
+      saveState();
+      renderChecklist();
+      showToast('✓ Adăugat la ' + getCategoryShortLabel(targetCat));
+    });
+  }
+
+  var resetChecklistBtn = document.getElementById('resetChecklistBtn');
+  if (resetChecklistBtn) {
+    resetChecklistBtn.addEventListener('click', function () {
+      var activeCat = state.checklistTab || 'all';
+      if (activeCat === 'all') {
+        state.checklist = {};
+        state.customChecklist.forEach(function (i) { i.done = false; });
+        showToast('Tot checklist-ul a fost resetat');
+      } else {
+        DATA.checklistGroups.forEach(function (g) {
+          if ((g.category || 'masina') === activeCat) {
+            g.items.forEach(function (it) { delete state.checklist[it.id]; });
+          }
+        });
+        state.customChecklist.forEach(function (i) {
+          if ((i.category || 'masina') === activeCat) i.done = false;
+        });
+        showToast('Checklist resetat: ' + getCategoryShortLabel(activeCat));
+      }
+      saveState();
+      renderChecklist();
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     9. Offline Currency Converter (RON <-> MDL)
+     ------------------------------------------------------------------------ */
+  var convRon = document.getElementById('convRon');
+  var convMdl = document.getElementById('convMdl');
+  var convRate = document.getElementById('convRate');
+
+  function formatMoney(num) {
+    if (isNaN(num) || !isFinite(num)) return '';
+    return Number(num.toFixed(2)).toString();
+  }
+
+  function syncConverterInputs() {
+    if (!convRon || !convMdl || !convRate) return;
+    convRate.value = state.exchangeRate || 3.95;
+    convRon.value = state.lastRonAmount || '100';
+    var startRon = parseFloat(convRon.value);
+    var rate = parseFloat(convRate.value) || 3.95;
+    convMdl.value = isNaN(startRon) ? '' : formatMoney(startRon * rate);
+  }
+
+  function initConverter() {
+    if (!convRon || !convMdl || !convRate) return;
+    syncConverterInputs();
+
+    convRon.addEventListener('input', function () {
+      var val = parseFloat(convRon.value);
+      var r = parseFloat(convRate.value) || 3.95;
+      state.lastRonAmount = convRon.value;
+      convMdl.value = isNaN(val) ? '' : formatMoney(val * r);
+      saveState();
+    });
+
+    convMdl.addEventListener('input', function () {
+      var val = parseFloat(convMdl.value);
+      var r = parseFloat(convRate.value) || 3.95;
+      convRon.value = isNaN(val) ? '' : formatMoney(val / r);
+      state.lastRonAmount = convRon.value;
+      saveState();
+    });
+
+    convRate.addEventListener('input', function () {
+      var r = parseFloat(convRate.value);
+      if (!isNaN(r) && r > 0) {
+        state.exchangeRate = r;
+        var ronVal = parseFloat(convRon.value);
+        if (!isNaN(ronVal)) convMdl.value = formatMoney(ronVal * r);
+        saveState();
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     10. Settings Controls (Driving Mode, Theme, Font, Nav App, PWA, Reset All)
+     ------------------------------------------------------------------------ */
+  function toggleDrivingMode(nextState) {
+    state.drivingMode = typeof nextState === 'boolean' ? nextState : !state.drivingMode;
+    saveState();
+    applyPreferences();
+    showToast(state.drivingMode ? '🚗 Mod condus activat (butoane mari)' : 'Mod condus dezactivat');
+  }
+
+  if (quickDrivingBtn) {
+    quickDrivingBtn.addEventListener('click', function () {
+      toggleDrivingMode();
+    });
+  }
+
+  if (exitDrivingBtn) {
+    exitDrivingBtn.addEventListener('click', function () {
+      toggleDrivingMode(false);
+    });
+  }
+
+  if (settingDriving) {
+    settingDriving.addEventListener('change', function () {
+      toggleDrivingMode(settingDriving.checked);
+    });
+  }
+
+  if (quickThemeBtn) {
+    quickThemeBtn.addEventListener('click', function () {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyPreferences();
+      showToast(state.theme === 'dark' ? '🌙 Mod noapte activat' : '☀️ Mod zi activat');
+    });
+  }
+
+  if (settingDark) {
+    settingDark.addEventListener('change', function () {
+      state.theme = settingDark.checked ? 'dark' : 'light';
+      saveState();
+      applyPreferences();
+    });
+  }
+
+  if (settingLargeFont) {
+    settingLargeFont.addEventListener('change', function () {
+      state.fontSize = settingLargeFont.checked ? 'large' : 'normal';
+      saveState();
+      applyPreferences();
+      showToast(state.fontSize === 'large' ? '🔠 Text mărit activat' : 'Text normal activat');
+    });
+  }
+
+  document.querySelectorAll('#settingNavApp .seg-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.navApp = btn.getAttribute('data-nav');
+      saveState();
+      applyPreferences();
+      renderBorderSection();
+      renderPlaces();
+      renderRestaurants();
+      showToast('Navigație implicită: ' + (state.navApp === 'waze' ? 'Waze' : 'Google Maps'));
+    });
+  });
+
+  var resetAllBtn = document.getElementById('resetAllBtn');
+  if (resetAllBtn) {
+    resetAllBtn.addEventListener('click', function () {
+      if (!window.confirm('Sigur vrei să resetezi toate setările, favoritele, notițele și checklist-ul?')) {
+        return;
+      }
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem('gemenea_theme');
+        localStorage.removeItem('gemenea_checklist_v1');
+      } catch (e) {}
+      state = Object.assign({}, DEFAULT_STATE, {
+        favorites: {},
+        visited: {},
+        checklist: {},
+        customChecklist: []
+      });
+      if (tripNotesEl) tripNotesEl.value = '';
+      applyPreferences();
+      renderDay2Variant();
+      renderDirectionView();
+      renderBorderSection();
+      renderPlaces();
+      renderRestaurants();
+      renderChecklist();
+      syncConverterInputs();
+      setActiveTab('plan');
+      showToast('Toate datele au fost resetate');
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     11. PWA Offline Registration & Install Prompt
+     ------------------------------------------------------------------------ */
+  var pwaStatusText = document.getElementById('pwaStatusText');
+  var pwaInstallBtn = document.getElementById('pwaInstallBtn');
+  var deferredInstallPrompt = null;
+
+  function initPwa() {
+    var isWebProtocol = location.protocol === 'https:' || location.protocol === 'http:';
+    var isStandalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
+    if (isStandalone && pwaStatusText) {
+      pwaStatusText.textContent = '✓ Rulată ca aplicație instalată (offline gata)';
+    }
+
+    if ('serviceWorker' in navigator && isWebProtocol) {
+      navigator.serviceWorker.register('./sw.js').then(function () {
+        if (pwaStatusText && !isStandalone) {
+          pwaStatusText.textContent = '✓ Cache offline activ! Pe iPhone: Share → Adaugă la ecranul principal.';
+        }
+      }).catch(function () {
+        if (pwaStatusText) {
+          pwaStatusText.textContent = 'Cache offline indisponibil în acest browser.';
+        }
+      });
+    } else if (pwaStatusText && !isStandalone) {
+      pwaStatusText.textContent = 'Deschisă local (file://). Pentru instalare PWA pe ecran, găzduiește folderul pe HTTPS (ex: GitHub Pages).';
+    }
+
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (pwaInstallBtn) {
+        pwaInstallBtn.style.display = 'inline-flex';
+      }
+      if (pwaStatusText) {
+        pwaStatusText.textContent = '✓ Gata de instalat ca aplicație offline pe telefon!';
+      }
+    });
+
+    if (pwaInstallBtn) {
+      pwaInstallBtn.addEventListener('click', function () {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        deferredInstallPrompt.userChoice.then(function (choice) {
+          if (choice.outcome === 'accepted') {
+            showToast('📲 Aplicația a fost instalată!');
+            pwaInstallBtn.style.display = 'none';
+          }
+          deferredInstallPrompt = null;
+        });
+      });
+    }
+
+    window.addEventListener('appinstalled', function () {
+      if (pwaInstallBtn) pwaInstallBtn.style.display = 'none';
+      if (pwaStatusText) pwaStatusText.textContent = '✓ Instalată pe telefon — 100% disponibilă offline!';
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     12. Back to Top Button
+     ------------------------------------------------------------------------ */
+  var backToTopBtn = document.getElementById('backToTop');
+  if (backToTopBtn) {
+    window.addEventListener('scroll', function () {
+      var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+      backToTopBtn.classList.toggle('visible', y > 260);
+    }, { passive: true });
+
+    backToTopBtn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     13. Initial Render
+     ------------------------------------------------------------------------ */
+  applyPreferences();
+  updateTripStatusBadge();
+  renderDay2Variant();
+  renderDirectionView();
+  renderBorderSection();
+  renderPlaces();
+  renderRestaurants();
+  renderChecklist();
+  initConverter();
+  initPwa();
+  setActiveTab(state.activeTab, true);
+})();
