@@ -4,14 +4,14 @@
    Când ești offline: servește instant fișierele din cache.
    ========================================================================== */
 
-const CACHE_NAME = 'bucovina-guide-v5-0';
+const CACHE_NAME = 'bucovina-guide-v5-1';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './css/styles.css?v=5.0',
-  './js/icons.js?v=5.0',
-  './js/data.js?v=5.0',
-  './js/app.js?v=5.0',
+  './css/styles.css?v=5.1',
+  './js/icons.js?v=5.1',
+  './js/data.js?v=5.1',
+  './js/app.js?v=5.1',
   './manifest.webmanifest?v=5.0',
   './icons/icon.svg',
   './icons/apple-touch-icon.png',

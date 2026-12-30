@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
   <title>Trip RO — La Căsuțe-n Bucovina</title>
-  <link rel="stylesheet" href="css/styles.css?v=5.0" />
+  <link rel="stylesheet" href="css/styles.css?v=5.1" />
 </head>
 <body>
   <!-- Iconițele SVG sunt încărcate sincron din js/icons.js -->
@@ -405,20 +405,22 @@
           </div>
 
           <div class="accordion-body" id="checklistBody" style="display:none;">
-            <div class="chips-scroll" id="checklistFilterBar" role="tablist" aria-label="Categorii checklist" style="margin-top:12px;">
-              <button type="button" class="chip active" data-cl-tab="all">Toate</button>
-              <button type="button" class="chip" data-cl-tab="documente">Documente</button>
-              <button type="button" class="chip" data-cl-tab="masina">Mașină</button>
-              <button type="button" class="chip" data-cl-tab="daniel">Daniel</button>
-              <button type="button" class="chip" data-cl-tab="nicoleta">Nicoleta</button>
+            <div class="checklist-tabs-grid" id="checklistFilterBar" role="tablist" aria-label="Categorii checklist">
+              <button type="button" class="cl-tab active" data-cl-tab="daniel">Daniel</button>
+              <button type="button" class="cl-tab" data-cl-tab="nicoleta">Nicoleta</button>
+              <button type="button" class="cl-tab" data-cl-tab="masina">Mașină</button>
+              <button type="button" class="cl-tab" data-cl-tab="documente">Documente</button>
+              <button type="button" class="cl-tab cl-tab-all" data-cl-tab="all">Toate</button>
             </div>
 
-            <div class="progress-header" style="margin-top:4px;">
-              <span id="checklistProgressText">Total: 0 / 25 pregătite</span>
-              <span id="checklistPercent">0%</span>
-            </div>
+            <div class="checklist-box">
+              <div class="progress-header">
+                <span id="checklistProgressText">Daniel: 0 / 5 pregătite</span>
+                <span id="checklistPercent">0%</span>
+              </div>
 
-            <div id="checklistContainer"></div>
+              <div id="checklistContainer"></div>
+            </div>
 
             <form class="add-item-form" id="addChecklistForm">
               <input
@@ -667,8 +669,8 @@
     </nav>
   </div>
 
-  <script src="js/icons.js?v=5.0" defer></script>
-  <script src="js/data.js?v=5.0" defer></script>
-  <script src="js/app.js?v=5.0" defer></script>
+  <script src="js/icons.js?v=5.1" defer></script>
+  <script src="js/data.js?v=5.1" defer></script>
+  <script src="js/app.js?v=5.1" defer></script>
 </body>
 </html>

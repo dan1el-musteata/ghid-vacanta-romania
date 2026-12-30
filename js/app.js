@@ -21,7 +21,7 @@
     day2Variant: 'A',
     placesFilter: 'all',
     foodTab: 'recommended',
-    checklistTab: 'all',
+    checklistTab: 'daniel',
     favorites: {},
     visited: {},
     checklist: {},
@@ -989,8 +989,8 @@
     var inputEl = document.getElementById('newChecklistInput');
     if (!container) return;
 
-    var activeCat = state.checklistTab || 'all';
-    if (!CHECKLIST_META[activeCat]) activeCat = 'all';
+    var activeCat = state.checklistTab || 'daniel';
+    if (!CHECKLIST_META[activeCat]) activeCat = 'daniel';
 
     var stats = {
       all: { done: 0, total: 0 },
@@ -1025,12 +1025,14 @@
       }
     });
 
-    document.querySelectorAll('#checklistFilterBar .chip').forEach(function (chip) {
-      var key = chip.getAttribute('data-cl-tab');
+    document.querySelectorAll('#checklistFilterBar .cl-tab').forEach(function (btn) {
+      var key = btn.getAttribute('data-cl-tab');
       if (!CHECKLIST_META[key]) return;
-      chip.classList.toggle('active', key === activeCat);
-      var iconPart = CHECKLIST_META[key].icon ? ico(CHECKLIST_META[key].icon, 'ico-xs') + ' ' : '';
-      chip.innerHTML = iconPart + CHECKLIST_META[key].label + ' <span class="chip-count">(' + stats[key].done + '/' + stats[key].total + ')</span>';
+      btn.classList.toggle('active', key === activeCat);
+      var iconName = CHECKLIST_META[key].icon || 'check-square';
+      btn.innerHTML =
+        '<span class="cl-tab-label">' + ico(iconName, 'ico-sm') + ' ' + CHECKLIST_META[key].label + '</span>' +
+        '<span class="cl-tab-count">' + stats[key].done + '/' + stats[key].total + '</span>';
     });
 
     if (inputEl) {
@@ -1102,9 +1104,9 @@
     }
   }
 
-  document.querySelectorAll('#checklistFilterBar .chip').forEach(function (chip) {
-    chip.addEventListener('click', function () {
-      state.checklistTab = chip.getAttribute('data-cl-tab');
+  document.querySelectorAll('#checklistFilterBar .cl-tab').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.checklistTab = btn.getAttribute('data-cl-tab');
       saveState();
       renderChecklist();
     });
