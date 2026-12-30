@@ -4,15 +4,15 @@
    Când ești offline: servește instant fișierele din cache.
    ========================================================================== */
 
-var CACHE_NAME = 'bucovina-guide-v4-9';
-var ASSETS_TO_CACHE = [
+const CACHE_NAME = 'bucovina-guide-v5-0';
+const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './css/styles.css?v=4.9',
-  './js/icons.js?v=4.9',
-  './js/data.js?v=4.9',
-  './js/app.js?v=4.9',
-  './manifest.webmanifest',
+  './css/styles.css?v=5.0',
+  './js/icons.js?v=5.0',
+  './js/data.js?v=5.0',
+  './js/app.js?v=5.0',
+  './manifest.webmanifest?v=5.0',
   './icons/icon.svg',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
@@ -49,14 +49,14 @@ self.addEventListener('activate', function (event) {
 self.addEventListener('fetch', function (event) {
   if (event.request.method !== 'GET') return;
 
-  var url = new URL(event.request.url);
+  const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
   // Network-first: actualizări instant online, fallback garantat din cache offline
   event.respondWith(
     fetch(event.request).then(function (networkResponse) {
       if (networkResponse && networkResponse.status === 200) {
-        var copy = networkResponse.clone();
+        const copy = networkResponse.clone();
         caches.open(CACHE_NAME).then(function (cache) {
           cache.put(event.request, copy);
         });
