@@ -38,25 +38,6 @@
   };
 
   /* ------------------------------------------------------------------------
-     0. Load Reusable SVG Icon Sprite from icons/sprite.html
-     ------------------------------------------------------------------------ */
-  function loadIconSprite() {
-    var host = document.getElementById('svgSpriteHost');
-    if (!host || !window.fetch) return;
-    fetch('./icons/sprite.html')
-      .then(function (res) {
-        if (!res.ok) throw new Error('Sprite load failed');
-        return res.text();
-      })
-      .then(function (svgMarkup) {
-        host.innerHTML = svgMarkup;
-      })
-      .catch(function () {
-        // Fallback silențios dacă e deschis direct prin file:// fără server
-      });
-  }
-
-  /* ------------------------------------------------------------------------
      1. State Management (LocalStorage + Migrare din v3)
      ------------------------------------------------------------------------ */
   function loadState() {
@@ -1519,7 +1500,6 @@
   /* ------------------------------------------------------------------------
      13. Initial Render
      ------------------------------------------------------------------------ */
-  loadIconSprite();
   applyPreferences();
   updateTripStatusBadge();
   renderDay2Variant();
