@@ -12,7 +12,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
   <title>Ghid Bucovina — La Căsuțe-n Bucovina</title>
-  <link rel="stylesheet" href="css/styles.css?v=4.7" />
+  <link rel="stylesheet" href="css/styles.css?v=4.8" />
 </head>
 <body>
   <!-- Iconițele SVG sunt încărcate sincron din js/icons.js -->
@@ -241,10 +241,15 @@
               <span class="tag tag-blue">6 ianuarie · Boboteaza RO</span>
               <span class="tag tag-amber">Ajun Crăciun stil vechi MD</span>
             </div>
-            <h3 style="margin:0 0 4px; font-size:16.5px;">Traseu complet întoarcere</h3>
-            <p class="muted-text" style="margin:0;">327 km · ~6h 00m condus (+ opriri &amp; vamă)</p>
+            <h3 style="margin:0; font-size:16.5px;">Traseu complet întoarcere</h3>
 
-            <div class="route-chain" id="returnRouteChain"></div>
+            <div class="route-summary-strip">
+              <div class="route-kpi"><span class="route-kpi-val">327 km</span><span class="route-kpi-lbl">Distanță</span></div>
+              <div class="route-kpi"><span class="route-kpi-val">~6h 00m</span><span class="route-kpi-lbl">Condus*</span></div>
+              <div class="route-kpi"><span class="route-kpi-val">3 opriri</span><span class="route-kpi-lbl">Opționale</span></div>
+            </div>
+
+            <div id="returnRouteTimeline"></div>
 
             <div class="callout callout-amber">
               <span class="callout-title"><svg class="ico ico-sm"><use href="#ico-alert"/></svg> Trafic vamă pe 6 ianuarie</span>
@@ -289,9 +294,23 @@
           <h2 class="section-title"><svg class="ico"><use href="#ico-credit-card"/></svg> Rovinieta România</h2>
         </div>
         <div class="card">
+          <div class="info-pills-row">
+            <div class="info-pill-box">
+              <strong>10 zile</strong>
+              <span>Varianta optimă</span>
+            </div>
+            <div class="info-pill-box">
+              <strong>Norma EURO</strong>
+              <span>Verifică în acte</span>
+            </div>
+            <div class="info-pill-box">
+              <strong>Online</strong>
+              <span>eToll / Omnis</span>
+            </div>
+          </div>
           <div class="callout callout-blue" style="margin-top:0;">
             <span class="callout-title"><svg class="ico ico-sm"><use href="#ico-info"/></svg> Reguli noi (octombrie 2026)</span>
-            Tariful se calculează și după <strong>norma EURO</strong> din acte. Varianta de <strong>10 zile</strong> este optimă pentru 4–6 ianuarie. Introdu corect norma EURO pentru a nu plăti tariful maxim!
+            Tariful se calculează și după <strong>norma EURO</strong> din acte. Introdu corect norma EURO pentru a nu plăti tariful maxim!
           </div>
           <div class="links-grid">
             <a class="link-tile" target="_blank" rel="noopener" href="https://www.etoll.ro">
@@ -693,8 +712,8 @@
     </nav>
   </div>
 
-  <script src="js/icons.js?v=4.7" defer></script>
-  <script src="js/data.js?v=4.7" defer></script>
-  <script src="js/app.js?v=4.7" defer></script>
+  <script src="js/icons.js?v=4.8" defer></script>
+  <script src="js/data.js?v=4.8" defer></script>
+  <script src="js/app.js?v=4.8" defer></script>
 </body>
 </html>

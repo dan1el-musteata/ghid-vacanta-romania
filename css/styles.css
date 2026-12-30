@@ -382,7 +382,7 @@ body.driving-mode .topbar {
 body.driving-mode .card,
 body.driving-mode .place-card,
 body.driving-mode .day-card,
-body.driving-mode .border-option {
+body.driving-mode .border-pill-card {
   border-width: 2px;
 }
 
@@ -1065,62 +1065,298 @@ body.driving-mode .tab-btn span {
   text-decoration: none;
 }
 
-/* Route Chain & Border Cards */
-.route-chain {
+/* Route Timeline & Visual Road Shields */
+.route-summary-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin: 10px 0 14px;
+}
+
+.route-kpi {
   background: var(--surface-alt);
-  border-left: 3.5px solid var(--primary);
-  border-radius: var(--radius-sm);
-  padding: 10px 11px;
-  font-size: 13px;
-  line-height: 1.6;
-  margin: 10px 0;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 8px 6px;
+  text-align: center;
 }
 
-.border-option {
+.route-kpi-val {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--primary);
+  line-height: 1.2;
+}
+
+.route-kpi-lbl {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.route-timeline {
+  list-style: none;
+  margin: 12px 0 14px;
+  padding: 0;
+  position: relative;
+}
+
+.rt-step {
+  position: relative;
+  padding: 0 0 14px 28px;
+}
+
+.rt-step:last-child {
+  padding-bottom: 2px;
+}
+
+/* Vertical connecting line */
+.rt-step::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 16px;
+  bottom: 0;
+  width: 2px;
+  background: var(--border-strong);
+}
+
+.rt-step:last-child::before {
+  display: none;
+}
+
+/* Timeline dot */
+.rt-dot {
+  position: absolute;
+  left: 1px;
+  top: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
   background: var(--surface);
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 12px;
-  margin-bottom: 9px;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  border: 3px solid var(--primary);
+  z-index: 1;
 }
 
-.border-option.selected {
+.rt-step.is-start .rt-dot,
+.rt-step.is-end .rt-dot {
+  background: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+.rt-step.is-border .rt-dot {
+  border-color: var(--info);
+  background: var(--info);
+  box-shadow: 0 0 0 3px var(--info-soft);
+}
+
+.rt-step.is-optional .rt-dot {
+  border-color: var(--accent);
+  background: var(--surface);
+  border-style: dashed;
+}
+
+.rt-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 9px 11px;
+}
+
+.rt-step.is-border .rt-card {
+  background: var(--info-soft);
+  border-color: rgba(27, 92, 138, 0.25);
+}
+
+.rt-step.is-optional .rt-card {
+  border-style: dashed;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.rt-step.is-end .rt-card {
   border-color: var(--primary);
-  background: var(--primary-soft);
 }
 
-body.dark .border-option.selected {
-  background: rgba(48, 153, 120, 0.14);
-}
-
-.border-option-head {
+.rt-head {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 6px;
   margin-bottom: 4px;
 }
 
-.border-name {
-  font-size: 14.5px;
+.rt-title {
+  font-size: 13.5px;
   font-weight: 800;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+  color: var(--text);
+  line-height: 1.25;
 }
 
-.border-stats {
+.rt-roads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 4px 0 5px;
+}
+
+.road-shield {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  line-height: 1.3;
+}
+
+.road-ro {
+  background: #14532d;
+  color: #ffffff;
+}
+
+.road-md {
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
+.road-border {
+  background: var(--info);
+  color: #ffffff;
+}
+
+.road-warn {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+.road-opt {
+  background: var(--surface);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+.rt-note {
+  margin: 0;
   font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* Quality meter dots on border cards */
+.quality-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+.q-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--border-strong);
+}
+
+.q-dot.on {
+  background: var(--primary);
+}
+
+.border-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.border-pill-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+}
+
+.border-pill-card:active {
+  transform: scale(0.97);
+}
+
+.border-pill-card.selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: var(--shadow-sm);
+}
+
+body.dark .border-pill-card.selected {
+  background: rgba(48, 153, 120, 0.18);
+}
+
+.border-pill-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 3px;
+}
+
+.border-pill-km {
+  display: block;
+  font-size: 12px;
   font-weight: 800;
   color: var(--primary);
 }
 
-.border-desc {
-  margin: 0;
-  font-size: 12.5px;
+.border-pill-time {
+  display: block;
+  font-size: 11px;
   color: var(--text-muted);
+  margin-top: 1px;
+}
+
+.border-pill-dots {
+  margin-top: 5px;
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+}
+
+/* Rovinieta quick facts strip */
+.info-pills-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.info-pill-box {
+  background: var(--info-soft);
+  border-radius: 10px;
+  padding: 8px 6px;
+  text-align: center;
+}
+
+.info-pill-box strong {
+  display: block;
+  font-size: 13px;
+  color: var(--info);
+}
+
+.info-pill-box span {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 1px;
 }
 
 /* Links Grid */

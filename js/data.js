@@ -19,57 +19,135 @@ window.GUIDE_DATA = {
     sculeni: {
       id: 'sculeni',
       name: 'Vama Sculeni RO',
+      shortName: 'Sculeni',
       badge: 'Recomandat',
       badgeIcon: 'star-fill',
       badgeClass: 'tag-green',
       km: '318 km',
-      time: '~5h 40m + vamă',
-      quality: 'Calitate 5/5 · Optimă',
-      chain: '<strong>Chișinău</strong> → R1 (Ungheni) → <strong>Vama Sculeni RO</strong> → <strong>Iași</strong> → <strong>Târgu Frumos</strong> (DN28 / E583) → <strong>Pașcani</strong> (DN28A) → <strong>Fălticeni</strong> (DN2 / E85) → DN2E → <strong>Gura Humorului</strong> → <strong>Frasin</strong> (DN17 / E58) → <strong>Stulpicani</strong> → <strong>Gemenea</strong> (DJ177A).',
-      notes: [
-        '<strong>Pe teritoriul Moldovei:</strong> drumul R1 (Chișinău – Ungheni – Sculeni) este reabilitat și oferă una dintre cele mai bune suprafețe spre graniță.',
-        '<strong>Pe teritoriul României:</strong> aproape integral drumuri europene/naționale (E583, DN28A, E85/DN2, DN2E, DN17/E58) cu deszăpezire prioritară iarna.',
-        '<strong>Ultimii ~15 km (DJ177A):</strong> de la Frasin prin Stulpicani spre Gemenea — drum de munte asfaltat; atenție la polei și denivelări spre Strada Bahnă.'
+      time: '~5h 40m',
+      qualityLabel: 'Optimă',
+      qualityScore: 5,
+      steps: [
+        {
+          title: 'Chișinău → Ungheni',
+          roads: [{ code: 'R1', type: 'md' }],
+          note: 'Drum reabilitat, una dintre cele mai bune suprafețe din Moldova.',
+          kind: 'start'
+        },
+        {
+          title: 'Vama Sculeni RO',
+          roads: [{ code: 'FRONTIERĂ', type: 'border' }],
+          note: 'Verifică camerele live înainte să ieși din Chișinău (plecare ideală: 05:30–06:30).',
+          kind: 'border'
+        },
+        {
+          title: 'Iași → Târgu Frumos → Pașcani',
+          roads: [{ code: 'DN28 / E583', type: 'ro' }, { code: 'DN28A', type: 'ro' }],
+          note: 'Asfalt foarte bun. Atenție: Iași – Târgu Frumos se aglomerează în orele de vârf.',
+          kind: 'normal'
+        },
+        {
+          title: 'Fălticeni → Gura Humorului → Frasin',
+          roads: [{ code: 'DN2 / E85', type: 'ro' }, { code: 'DN2E', type: 'ro' }, { code: 'DN17 / E58', type: 'ro' }],
+          note: 'Drumuri europene cu deszăpezire prioritară. Pe E85 prudență la mașinile de pe acostament.',
+          kind: 'normal'
+        },
+        {
+          title: 'Frasin → Stulpicani → Gemenea',
+          roads: [{ code: 'DJ177A', type: 'warn' }],
+          note: 'Ultimii ~15 km — drum de munte asfaltat. Viteză redusă, posibil polei și denivelări spre Str. Bahnă.',
+          kind: 'end'
+        }
       ],
-      warning: 'Sectorul Iași – Târgu Frumos se aglomerează în orele de vârf, iar pe DN2 (E85) circulă multe mașini pe acostamentul lat — prudență la depășiri.',
+      warning: 'Pe DN2 (E85) circulă frecvent mașini pe acostamentul lat — păstrează prudență maximă la depășiri. Sună cazarea din Gura Humorului/Frasin!',
       mapsUrl: 'https://www.google.com/maps/dir/Chi%C8%99in%C4%83u,+Moldova/Vama+Sculeni+RO,+E583,+Sculeni,+Rom%C3%A2nia/La+C%C4%83su%C8%9Be-n+Bucovina,+Strada+Bahn%C4%83+nr+13A+Gemenea,+Suceava,+Rom%C3%A2nia/data=!4m24!4m23!1m5!1m1!19sChIJoWm3KDZ8yUARPN1JVzDW0Tc!2m2!1d28.8638102!2d47.0104529!1m5!1m1!19sChIJReAfN2Acy0ARfRfgotiMFoQ!2m2!1d27.609815599999997!2d47.3161456!1m5!1m1!19sChIJX50Twt-jNUcRmV85FY5MyP8!2m2!1d25.7079593!2d47.4542395!2m3!6e0!7e2!8j1799049600!3e0?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
       wazeBorderUrl: 'https://waze.com/ul?ll=47.3161456,27.6098156&navigate=yes'
     },
     albita: {
       id: 'albita',
       name: 'Vama Albița (Plan B)',
+      shortName: 'Albița',
       badge: 'Rezerva #1',
       badgeIcon: 'shield',
       badgeClass: 'tag-amber',
       km: '324 km',
-      time: '~5h 58m + vamă',
-      quality: 'Calitate 4/5 · Foarte bună',
-      chain: '<strong>Chișinău</strong> → Leușeni → <strong>Vama Albița</strong> → <strong>Huși</strong> → <strong>Iași / Roman</strong> → <strong>Fălticeni</strong> → <strong>Gura Humorului</strong> → <strong>Frasin</strong> → <strong>Gemenea</strong>.',
-      notes: [
-        'Adaugă doar <strong>6 km și ~18 minute</strong> față de Sculeni.',
-        '<strong>Vama Albița</strong> are mai multe benzi și procesează adesea mai rapid fluxurile mari de mașini.',
-        'Alegerea ideală dacă pe camerele live Sculeni are coadă de peste 40–60 minute.'
+      time: '~5h 58m',
+      qualityLabel: 'Foarte bună',
+      qualityScore: 4,
+      steps: [
+        {
+          title: 'Chișinău → Leușeni',
+          roads: [{ code: 'M1', type: 'md' }],
+          note: 'Drum bun, adaugă doar +6 km și ~18 min față de Sculeni.',
+          kind: 'start'
+        },
+        {
+          title: 'Vama Albița RO',
+          roads: [{ code: 'FRONTIERĂ', type: 'border' }],
+          note: 'Are mai multe benzi — adesea procesează mai rapid când Sculeni e aglomerat.',
+          kind: 'border'
+        },
+        {
+          title: 'Huși → Iași / Roman → Fălticeni',
+          roads: [{ code: 'DN24B / E581', type: 'ro' }, { code: 'DN2 / E85', type: 'ro' }],
+          note: 'Drumuri naționale/europene principale, bine întreținute iarna.',
+          kind: 'normal'
+        },
+        {
+          title: 'Fălticeni → Gura Humorului → Frasin',
+          roads: [{ code: 'DN2E', type: 'ro' }, { code: 'DN17 / E58', type: 'ro' }],
+          note: 'Intri pe același traseu principal spre Bucovina.',
+          kind: 'normal'
+        },
+        {
+          title: 'Frasin → Stulpicani → Gemenea',
+          roads: [{ code: 'DJ177A', type: 'warn' }],
+          note: 'Ultimii ~15 km — drum de munte, atenție la polei spre Str. Bahnă.',
+          kind: 'end'
+        }
       ],
-      warning: 'Verifică pe omnis.md dacă merită ocolul spre Albița înainte de a ieși din Chișinău.',
+      warning: 'Alege Albița dacă pe camerele live coada la Sculeni depășește 40–60 minute.',
       mapsUrl: 'https://www.google.com/maps/dir/Chi%C8%99in%C4%83u,+Moldova/Vama+Albi%C5%A3a,+E581,+Rom%C3%A2nia/La+C%C4%83su%C8%9Be-n+Bucovina,+Strada+Bahn%C4%83+nr+13A+Gemenea,+Suceava,+Rom%C3%A2nia/data=!4m24!4m23!1m5!1m1!19sChIJoWm3KDZ8yUARPN1JVzDW0Tc!2m2!1d28.8638102!2d47.0104529!1m5!1m1!19sChIJM2JwaJs9ykARJqaSrwMTo3E!2m2!1d28.1429078!2d46.7872257!1m5!1m1!19sChIJX50Twt-jNUcRmV85FY5MyP8!2m2!1d25.7079593!2d47.4542395!2m3!6e0!7e2!8j1799049600!3e0?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
       wazeBorderUrl: 'https://waze.com/ul?ll=46.7872257,28.1429078&navigate=yes'
     },
     costesti: {
       id: 'costesti',
       name: 'Costești – Stînca (Plan C)',
+      shortName: 'Costești',
       badge: 'Doar urgență',
       badgeIcon: 'alert',
       badgeClass: 'tag-red',
       km: '375 km',
-      time: '~6h 01m + vamă',
-      quality: 'Calitate 3/5 · Sectoare uzate MD',
-      chain: '<strong>Chișinău</strong> → <strong>Bălți</strong> → <strong>Costești – Stînca</strong> → <strong>Botoșani</strong> → <strong>Suceava</strong> → <strong>Gura Humorului</strong> → <strong>Gemenea</strong>.',
-      notes: [
-        'Folosește această variantă <strong>doar dacă Sculeni și Albița sunt blocate</strong>.',
-        'Adaugă ~57 km față de ruta optimă, iar după Bălți există porțiuni de drum mai uzate.',
-        'Pe partea română, legătura Botoșani – Suceava – Gura Humorului este bună.'
+      time: '~6h 01m',
+      qualityLabel: 'Sectoare uzate MD',
+      qualityScore: 3,
+      steps: [
+        {
+          title: 'Chișinău → Bălți → Costești',
+          roads: [{ code: 'M5', type: 'md' }, { code: 'R7', type: 'warn' }],
+          note: 'Adaugă ~57 km; după Bălți există porțiuni mai uzate — atenție pe jante mari.',
+          kind: 'start'
+        },
+        {
+          title: 'Vama Costești – Stînca',
+          roads: [{ code: 'FRONTIERĂ', type: 'border' }],
+          note: 'De folosit doar dacă Sculeni și Albița sunt blocate.',
+          kind: 'border'
+        },
+        {
+          title: 'Botoșani → Suceava → Gura Humorului',
+          roads: [{ code: 'DN29D', type: 'ro' }, { code: 'DN29', type: 'ro' }, { code: 'DN17', type: 'ro' }],
+          note: 'Pe partea română drumul Botoșani – Suceava – Gura Humorului este bun.',
+          kind: 'normal'
+        },
+        {
+          title: 'Frasin → Stulpicani → Gemenea',
+          roads: [{ code: 'DJ177A', type: 'warn' }],
+          note: 'Ultimii ~15 km — drum județean de munte, atenție la gheață/polei.',
+          kind: 'end'
+        }
       ],
-      warning: 'Atenție pe sectoarele de drum denivelate din nordul Republicii Moldova, mai ales pe jante mari.',
+      warning: 'Rezervă de urgență: drumul e mai lung cu ~57 km și are sectoare denivelate în nordul Moldovei.',
       mapsUrl: 'https://www.google.com/maps/dir/Chi%C8%99in%C4%83u,+Moldova/Postul+Vamal+Coste%C5%9Fti+-+St%C3%AEnca,+Coste%C5%9Fti,+Moldova/La+C%C4%83su%C8%9Be-n+Bucovina,+Strada+Bahn%C4%83+nr+13A+Gemenea,+Suceava,+Rom%C3%A2nia/data=!4m24!4m23!1m5!1m1!19sChIJoWm3KDZ8yUARPN1JVzDW0Tc!2m2!1d28.8638102!2d47.0104529!1m5!1m1!19sChIJXQkbdeSxNEcRzQsHe28RR-w!2m2!1d27.244415999999998!2d47.8490736!1m5!1m1!19sChIJX50Twt-jNUcRmV85FY5MyP8!2m2!1d25.7079593!2d47.4542395!2m3!6e0!7e2!8j1799049600!3e0?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
       wazeBorderUrl: 'https://waze.com/ul?ll=47.8490736,27.244416&navigate=yes'
     }
@@ -77,8 +155,45 @@ window.GUIDE_DATA = {
 
   returnRoute: {
     km: '327 km',
-    time: '~6h 00m + opriri & vamă',
-    chain: '<strong>Gemenea</strong> → Gura Humorului → (opțional <strong>Salina Cacica</strong>) → Fălticeni → Pașcani → (opțional <strong>Castelul Sturdza</strong>) → <strong>Palas Mall Iași</strong> → <strong>Vama Sculeni</strong> → <strong>Chișinău</strong>.',
+    time: '~6h 00m',
+    steps: [
+      {
+        title: 'Gemenea → Stulpicani → Frasin → Gura Humorului',
+        roads: [{ code: 'DJ177A', type: 'warn' }, { code: 'DN17', type: 'ro' }],
+        note: 'Coborâre de la cabană după check-out (~25 km până la Gura Humorului).',
+        kind: 'start'
+      },
+      {
+        title: 'Opțional: Salina Cacica',
+        roads: [{ code: 'OCOL ~15 MIN', type: 'opt' }],
+        note: 'Deschisă 09:00–17:00 inclusiv pe 6 ianuarie (durată vizită ~1–1,5h).',
+        kind: 'optional'
+      },
+      {
+        title: 'Fălticeni → Pașcani → Târgu Frumos',
+        roads: [{ code: 'DN2E', type: 'ro' }, { code: 'DN2 / E85', type: 'ro' }, { code: 'DN28A', type: 'ro' }],
+        note: 'Drumuri naționale bune, direcția Sud-Est spre Iași.',
+        kind: 'normal'
+      },
+      {
+        title: 'Opțional: Castelul Sturdza (Miclăușeni)',
+        roads: [{ code: 'OCOL ~15 MIN', type: 'opt' }],
+        note: 'La jumătatea drumului — parc liniștit și restaurant pentru prânz/cafea.',
+        kind: 'optional'
+      },
+      {
+        title: 'Iași — Palas Mall & Palatul Culturii',
+        roads: [{ code: 'DN28 / E583', type: 'ro' }, { code: '0 OCOL', type: 'opt' }],
+        note: 'Parcare subterană încălzită, masă caldă și plimbare înainte de frontieră.',
+        kind: 'optional'
+      },
+      {
+        title: 'Vama Sculeni RO → Chișinău',
+        roads: [{ code: 'FRONTIERĂ', type: 'border' }, { code: 'R1', type: 'md' }],
+        note: 'Din Iași mai sunt ~150 km (~2h 40m + vamă). Verifică traficul live din Iași!',
+        kind: 'end'
+      }
+    ],
     mapsUrl: 'https://www.google.com/maps/dir/La+C%C4%83su%C8%9Be-n+Bucovina,+Strada+Bahn%C4%83+nr+13A+Gemenea,+Suceava,+Rom%C3%A2nia/Palas+Mall,+Strada+Palas+7A,+Ia%C8%99i,+Rom%C3%A2nia/Vama+Sculeni+RO,+E583,+Sculeni,+Rom%C3%A2nia/Chi%C8%99in%C4%83u,+Moldova/data=!4m30!4m29!1m5!1m1!19sChIJX50Twt-jNUcRmV85FY5MyP8!2m2!1d25.7079593!2d47.4542395!1m5!1m1!19sChIJHQ_1Kpz7ykARWkcWyvEUwOQ!2m2!1d27.589206299999997!2d47.156191199999995!1m5!1m1!19sChIJReAfN2Acy0ARfRfgotiMFoQ!2m2!1d27.609815599999997!2d47.3161456!1m5!1m1!19sChIJoWm3KDZ8yUARPN1JVzDW0Tc!2m2!1d28.8638102!2d47.0104529!2m3!6e0!7e2!8j1799233200!3e0?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
     wazeChisinauUrl: 'https://waze.com/ul?ll=47.0104529,28.8638102&navigate=yes'
   },

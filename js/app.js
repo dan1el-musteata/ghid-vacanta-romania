@@ -368,8 +368,36 @@
   }
 
   /* ------------------------------------------------------------------------
-     6. Tab 2: Drum (Dus / Întors & Border Selector)
+     6. Tab 2: Drum (Visual Route Timeline, Border Cards & Return Route)
      ------------------------------------------------------------------------ */
+  function buildQualityDotsHtml(score) {
+    var html = '';
+    for (var i = 1; i <= 5; i++) {
+      html += '<span class="q-dot' + (i <= score ? ' on' : '') + '"></span>';
+    }
+    return html;
+  }
+
+  function buildRouteTimelineHtml(steps) {
+    return '<ol class="route-timeline">' + steps.map(function (step) {
+      var kindCls = step.kind ? ' is-' + step.kind : '';
+      var roadsHtml = (step.roads || []).map(function (r) {
+        return '<span class="road-shield road-' + (r.type || 'ro') + '">' + r.code + '</span>';
+      }).join('');
+
+      return (
+        '<li class="rt-step' + kindCls + '">' +
+        '  <span class="rt-dot" aria-hidden="true"></span>' +
+        '  <div class="rt-card">' +
+        '    <div class="rt-title">' + step.title + '</div>' +
+        (roadsHtml ? '    <div class="rt-roads">' + roadsHtml + '</div>' : '') +
+        '    <p class="rt-note">' + step.note + '</p>' +
+        '  </div>' +
+        '</li>'
+      );
+    }).join('') + '</ol>';
+  }
+
   function renderDirectionView() {
     var isDus = state.tripDirection !== 'intors';
     document.querySelectorAll('#directionControl .seg-btn').forEach(function (btn) {
@@ -381,10 +409,10 @@
     if (dusView) dusView.style.display = isDus ? 'block' : 'none';
     if (intorsView) intorsView.style.display = isDus ? 'none' : 'block';
 
-    var retChain = document.getElementById('returnRouteChain');
+    var retTimeline = document.getElementById('returnRouteTimeline');
     var retMaps = document.getElementById('returnMapsBtn');
     var retWaze = document.getElementById('returnWazeBtn');
-    if (retChain) retChain.innerHTML = DATA.returnRoute.chain;
+    if (retTimeline) retTimeline.innerHTML = buildRouteTimelineHtml(DATA.returnRoute.steps);
     if (retMaps) retMaps.href = DATA.returnRoute.mapsUrl;
     if (retWaze) retWaze.href = DATA.returnRoute.wazeChisinauUrl;
   }
@@ -403,30 +431,25 @@
     if (!selectorEl || !detailEl) return;
 
     var keys = ['sculeni', 'albita', 'costesti'];
-    selectorEl.innerHTML = keys.map(function (key) {
+    selectorEl.innerHTML = '<div class="border-grid">' + keys.map(function (key) {
       var b = DATA.borders[key];
       var selected = state.selectedBorder === key;
-      var badgeIconHtml = b.badgeIcon ? ico(b.badgeIcon, 'ico-xs') : '';
       return (
-        '<div class="border-option' + (selected ? ' selected' : '') + '" data-border="' + key + '" role="button" tabindex="0">' +
-        '  <div class="border-option-head">' +
-        '    <span class="border-name">' + (selected ? ico('check', 'ico-sm') : '') + b.name + '</span>' +
-        '    <span class="border-stats">' + b.km + ' · ' + b.time.replace(' + vamă', '') + '</span>' +
-        '  </div>' +
-        '  <p class="border-desc">' + b.quality + ' · <span class="tag ' + b.badgeClass + '" style="padding:2px 7px;">' + badgeIconHtml + ' ' + b.badge + '</span></p>' +
-        '</div>'
+        '<button type="button" class="border-pill-card' + (selected ? ' selected' : '') + '" data-border="' + key + '">' +
+        '  <span class="border-pill-name">' + (selected ? ico('check', 'ico-xs') : '') + b.shortName + '</span>' +
+        '  <span class="border-pill-km">' + b.km + '</span>' +
+        '  <span class="border-pill-time">' + b.time + '</span>' +
+        '  <span class="border-pill-dots" aria-label="Calitate ' + b.qualityScore + ' din 5">' + buildQualityDotsHtml(b.qualityScore) + '</span>' +
+        '</button>'
       );
-    }).join('');
+    }).join('') + '</div>';
 
     var active = DATA.borders[state.selectedBorder] || DATA.borders.sculeni;
-    var notesHtml = active.notes.map(function (n) {
-      return '<li>' + n + '</li>';
-    }).join('');
 
     var primaryBtnHref = getNavLink(active.mapsUrl, DATA.accommodation.wazeUrl);
     var primaryBtnHtml = getNavHtml(
-      ico('map', 'ico-sm') + ' Traseu Google Maps',
-      ico('navigation', 'ico-sm') + ' Navighează cu Waze'
+      ico('map', 'ico-sm') + ' Traseu Maps',
+      ico('navigation', 'ico-sm') + ' Navighează Waze'
     );
     var secondaryBtnHref = state.navApp === 'waze' ? active.mapsUrl : active.wazeBorderUrl;
     var secondaryBtnHtml = state.navApp === 'waze'
@@ -439,11 +462,15 @@
       '<div class="card card-featured">' +
       '  <div class="tag-row">' +
       '    <span class="tag ' + active.badgeClass + '">' + activeBadgeIcon + ' ' + active.badge + '</span>' +
-      '    <span class="tag tag-blue">' + active.km + ' · ' + active.time + '</span>' +
+      '    <span class="tag tag-blue">Dus · 4 ianuarie</span>' +
       '  </div>' +
-      '  <h3 style="margin:0 0 6px; font-size:16.5px;">' + active.name + '</h3>' +
-      '  <div class="route-chain">' + active.chain + '</div>' +
-      '  <ul class="bullet-list">' + notesHtml + '</ul>' +
+      '  <h3 style="margin:0; font-size:16.5px;">' + active.name + '</h3>' +
+      '  <div class="route-summary-strip">' +
+      '    <div class="route-kpi"><span class="route-kpi-val">' + active.km + '</span><span class="route-kpi-lbl">Distanță</span></div>' +
+      '    <div class="route-kpi"><span class="route-kpi-val">' + active.time + '</span><span class="route-kpi-lbl">Condus*</span></div>' +
+      '    <div class="route-kpi"><span class="route-kpi-val">' + active.qualityScore + ' / 5</span><span class="route-kpi-lbl">' + active.qualityLabel + '</span></div>' +
+      '  </div>' +
+      '  ' + buildRouteTimelineHtml(active.steps) +
       '  <div class="callout callout-amber" style="margin-bottom:12px;">' +
       '    <span class="callout-title">' + ico('alert', 'ico-sm') + ' Atenție pe traseu</span>' +
       '    ' + active.warning +
@@ -452,9 +479,10 @@
       '    <a class="btn btn-primary btn-sm" target="_blank" rel="noopener" href="' + primaryBtnHref + '">' + primaryBtnHtml + '</a>' +
       '    <a class="btn ' + secondaryBtnCls + ' btn-sm" target="_blank" rel="noopener" href="' + secondaryBtnHref + '">' + secondaryBtnHtml + '</a>' +
       '  </div>' +
+      '  <p class="muted-text" style="margin:8px 0 0; font-size:11.5px; text-align:center;">*Durată estimată fără timpul petrecut în vamă.</p>' +
       '</div>';
 
-    selectorEl.querySelectorAll('.border-option').forEach(function (card) {
+    selectorEl.querySelectorAll('.border-pill-card').forEach(function (card) {
       card.addEventListener('click', function () {
         state.selectedBorder = card.getAttribute('data-border');
         saveState();
