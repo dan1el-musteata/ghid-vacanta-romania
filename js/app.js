@@ -107,8 +107,9 @@
       .replace(/'/g, '&#39;');
   }
 
-  function getWazeUrl(lat, lng) {
-    return 'https://waze.com/ul?ll=' + lat + ',' + lng + '&navigate=yes';
+  function getWazeUrl(lat, lng, label) {
+    const qPart = label ? '&q=' + encodeURIComponent(label) : '';
+    return 'https://www.waze.com/ul?ll=' + lat + ',' + lng + qPart + '&navigate=yes';
   }
 
   function getNavLink(googleUrl, wazeUrl) {
@@ -565,12 +566,12 @@
      7. Tab 3 & Tab 4: Place & Restaurant Cards (Custom Add, Visited at Bottom)
      ------------------------------------------------------------------------ */
   function buildCustomNavLinks(name, locationText) {
-    var raw = (locationText || '').trim();
-    var isUrl = /^https?:\/\//i.test(raw);
-    var query = encodeURIComponent(isUrl ? name + ' Bucovina' : (raw ? name + ', ' + raw : name + ', Bucovina, Romania'));
+    const raw = (locationText || '').trim();
+    const isUrl = /^https?:\/\//i.test(raw);
+    const query = encodeURIComponent(isUrl ? name + ' Bucovina' : (raw ? name + ', ' + raw : name + ', Bucovina, Romania'));
     return {
       mapsDir: isUrl ? raw : 'https://www.google.com/maps/search/?api=1&query=' + query,
-      wazeUrl: 'https://waze.com/ul?q=' + query + '&navigate=yes'
+      wazeUrl: 'https://www.waze.com/ul?q=' + query + '&navigate=yes'
     };
   }
 
@@ -634,7 +635,7 @@
       tagsHtml = '<span class="tag tag-green">' + ico('check', 'ico-xs') + ' Vizitat</span>' + tagsHtml;
     }
 
-    var wazeHref = item.wazeUrl || getWazeUrl(item.lat, item.lng);
+    var wazeHref = item.wazeUrl || getWazeUrl(item.lat, item.lng, item.name);
     var primaryHref = getNavLink(item.mapsDir, wazeHref);
     var primaryHtml = getNavHtml(
       ico('compass', 'ico-sm') + ' Traseu Maps',

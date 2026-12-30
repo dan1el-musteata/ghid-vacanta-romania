@@ -12,7 +12,7 @@ window.GUIDE_DATA = {
     lat: 47.4542395,
     lng: 25.7079593,
     mapsPin: 'https://www.google.com/maps/place//data=!4m2!3m1!1s0x4735a3dfc2139d5f:0xffc84c8e15395f99?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
-    wazeUrl: 'https://waze.com/ul?ll=47.4542395,25.7079593&navigate=yes'
+    wazeUrl: 'https://www.waze.com/ul?ll=47.4542395,25.7079593&q=La%20C%C4%83su%C8%9Be-n%20Bucovina%20Gemenea&navigate=yes'
   },
 
   borders: {
@@ -61,7 +61,7 @@ window.GUIDE_DATA = {
       ],
       warning: 'Pe DN2 (E85) circulă frecvent mașini pe acostamentul lat — păstrează prudență maximă la depășiri. Sună cazarea din Gura Humorului/Frasin!',
       mapsUrl: 'https://www.google.com/maps/dir/Chi%C8%99in%C4%83u,+Moldova/Vama+Sculeni+RO,+E583,+Sculeni,+Rom%C3%A2nia/La+C%C4%83su%C8%9Be-n+Bucovina,+Strada+Bahn%C4%83+nr+13A+Gemenea,+Suceava,+Rom%C3%A2nia/data=!4m24!4m23!1m5!1m1!19sChIJoWm3KDZ8yUARPN1JVzDW0Tc!2m2!1d28.8638102!2d47.0104529!1m5!1m1!19sChIJReAfN2Acy0ARfRfgotiMFoQ!2m2!1d27.609815599999997!2d47.3161456!1m5!1m1!19sChIJX50Twt-jNUcRmV85FY5MyP8!2m2!1d25.7079593!2d47.4542395!2m3!6e0!7e2!8j1799049600!3e0?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
-      wazeBorderUrl: 'https://waze.com/ul?ll=47.3161456,27.6098156&navigate=yes'
+      wazeBorderUrl: 'https://www.waze.com/ul?ll=47.3161456,27.6098156&q=Vama%20Sculeni%20RO&navigate=yes'
     },
     albita: {
       id: 'albita',
@@ -108,7 +108,7 @@ window.GUIDE_DATA = {
       ],
       warning: 'Alege Albița dacă pe camerele live coada la Sculeni depășește 40–60 minute.',
       mapsUrl: 'https://www.google.com/maps/dir/Chi%C8%99in%C4%83u,+Moldova/Vama+Albi%C5%A3a,+E581,+Rom%C3%A2nia/La+C%C4%83su%C8%9Be-n+Bucovina,+Strada+Bahn%C4%83+nr+13A+Gemenea,+Suceava,+Rom%C3%A2nia/data=!4m24!4m23!1m5!1m1!19sChIJoWm3KDZ8yUARPN1JVzDW0Tc!2m2!1d28.8638102!2d47.0104529!1m5!1m1!19sChIJM2JwaJs9ykARJqaSrwMTo3E!2m2!1d28.1429078!2d46.7872257!1m5!1m1!19sChIJX50Twt-jNUcRmV85FY5MyP8!2m2!1d25.7079593!2d47.4542395!2m3!6e0!7e2!8j1799049600!3e0?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
-      wazeBorderUrl: 'https://waze.com/ul?ll=46.7872257,28.1429078&navigate=yes'
+      wazeBorderUrl: 'https://www.waze.com/ul?ll=46.7872257,28.1429078&q=Vama%20Albi%C8%9Ba&navigate=yes'
     },
     costesti: {
       id: 'costesti',
@@ -149,7 +149,7 @@ window.GUIDE_DATA = {
       ],
       warning: 'Rezervă de urgență: drumul e mai lung cu ~57 km și are sectoare denivelate în nordul Moldovei.',
       mapsUrl: 'https://www.google.com/maps/dir/Chi%C8%99in%C4%83u,+Moldova/Postul+Vamal+Coste%C5%9Fti+-+St%C3%AEnca,+Coste%C5%9Fti,+Moldova/La+C%C4%83su%C8%9Be-n+Bucovina,+Strada+Bahn%C4%83+nr+13A+Gemenea,+Suceava,+Rom%C3%A2nia/data=!4m24!4m23!1m5!1m1!19sChIJoWm3KDZ8yUARPN1JVzDW0Tc!2m2!1d28.8638102!2d47.0104529!1m5!1m1!19sChIJXQkbdeSxNEcRzQsHe28RR-w!2m2!1d27.244415999999998!2d47.8490736!1m5!1m1!19sChIJX50Twt-jNUcRmV85FY5MyP8!2m2!1d25.7079593!2d47.4542395!2m3!6e0!7e2!8j1799049600!3e0?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
-      wazeBorderUrl: 'https://waze.com/ul?ll=47.8490736,27.244416&navigate=yes'
+      wazeBorderUrl: 'https://www.waze.com/ul?ll=47.8490736,27.244416&q=Vama%20Coste%C8%99ti%20St%C3%AEnca&navigate=yes'
     }
   },
 
@@ -195,7 +195,7 @@ window.GUIDE_DATA = {
       }
     ],
     mapsUrl: 'https://www.google.com/maps/dir/La+C%C4%83su%C8%9Be-n+Bucovina,+Strada+Bahn%C4%83+nr+13A+Gemenea,+Suceava,+Rom%C3%A2nia/Palas+Mall,+Strada+Palas+7A,+Ia%C8%99i,+Rom%C3%A2nia/Vama+Sculeni+RO,+E583,+Sculeni,+Rom%C3%A2nia/Chi%C8%99in%C4%83u,+Moldova/data=!4m30!4m29!1m5!1m1!19sChIJX50Twt-jNUcRmV85FY5MyP8!2m2!1d25.7079593!2d47.4542395!1m5!1m1!19sChIJHQ_1Kpz7ykARWkcWyvEUwOQ!2m2!1d27.589206299999997!2d47.156191199999995!1m5!1m1!19sChIJReAfN2Acy0ARfRfgotiMFoQ!2m2!1d27.609815599999997!2d47.3161456!1m5!1m1!19sChIJoWm3KDZ8yUARPN1JVzDW0Tc!2m2!1d28.8638102!2d47.0104529!2m3!6e0!7e2!8j1799233200!3e0?entry=gemini&utm_source=gemini&utm_campaign=gem-default',
-    wazeChisinauUrl: 'https://waze.com/ul?ll=47.0104529,28.8638102&navigate=yes'
+    wazeChisinauUrl: 'https://www.waze.com/ul?ll=47.0104529,28.8638102&q=Chi%C8%99in%C4%83u&navigate=yes'
   },
 
   itinerary: {
