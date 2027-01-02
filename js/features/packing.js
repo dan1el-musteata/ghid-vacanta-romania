@@ -45,7 +45,8 @@
   const renderPacking = () => {
     if (!packingContainer || !App.DATA.packingGroups) return;
 
-    const activeCat = PACKING_META[App.state.packingTab] ? App.state.packingTab : 'food';
+    const pk = App.state.packing;
+    const activeCat = PACKING_META[pk.activeTab] ? pk.activeTab : 'food';
 
     const stats = {
       all: { done: 0, total: 0 },
@@ -57,7 +58,7 @@
     App.DATA.packingGroups.forEach((group) => {
       const cat = stats[group.category] ? group.category : 'other';
       group.items.forEach((item) => {
-        const checked = Boolean(App.state.packing[item.id]);
+        const checked = Boolean(pk.checked[item.id]);
         stats.all.total++;
         stats[cat].total++;
         if (checked) {
@@ -67,7 +68,7 @@
       });
     });
 
-    App.state.customPacking.forEach((item) => {
+    pk.customItems.forEach((item) => {
       const cat = stats[item.category] ? item.category : 'other';
       stats.all.total++;
       stats[cat].total++;
@@ -99,7 +100,7 @@
 
       html += `<div class="check-group-title">${App.ico(group.icon || 'bag', 'ico-xs')} ${group.title}</div>`;
       group.items.forEach((item) => {
-        const checked = Boolean(App.state.packing[item.id]);
+        const checked = Boolean(pk.checked[item.id]);
         html += `
           <label class="check-item${checked ? ' done' : ''}">
             <input type="checkbox" data-pack-id="${item.id}"${checked ? ' checked' : ''} />
@@ -112,7 +113,7 @@
       });
     });
 
-    const visibleCustom = App.state.customPacking.filter((item) => {
+    const visibleCustom = pk.customItems.filter((item) => {
       const cat = item.category || 'other';
       return activeCat === 'all' || cat === activeCat;
     });
@@ -162,7 +163,7 @@
 
     document.querySelectorAll('#packingFilterBar .cl-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
-        App.state.packingTab = btn.dataset.pkTab;
+        App.state.packing.activeTab = btn.dataset.pkTab;
         App.saveState();
         renderPacking();
       });
@@ -174,9 +175,9 @@
 
       const { packId, customPackId } = cb.dataset;
       if (packId) {
-        App.state.packing[packId] = cb.checked;
+        App.state.packing.checked[packId] = cb.checked;
       } else if (customPackId) {
-        const found = App.state.customPacking.find((i) => i.id === customPackId);
+        const found = App.state.packing.customItems.find((i) => i.id === customPackId);
         if (found) found.done = cb.checked;
       }
       App.saveState();
@@ -187,7 +188,7 @@
       const delBtn = e.target.closest('[data-del-custom-pack]');
       if (!delBtn) return;
       const { delCustomPack: id } = delBtn.dataset;
-      App.state.customPacking = App.state.customPacking.filter((i) => i.id !== id);
+      App.state.packing.customItems = App.state.packing.customItems.filter((i) => i.id !== id);
       App.saveState();
       renderPacking();
       App.showToast('Element șters din listă');
@@ -197,8 +198,8 @@
       e.preventDefault();
       const text = newPackingInput?.value.trim() ?? '';
       if (!text) return;
-      const targetCat = App.state.packingTab === 'all' ? 'other' : App.state.packingTab;
-      App.state.customPacking.push({
+      const targetCat = App.state.packing.activeTab === 'all' ? 'other' : App.state.packing.activeTab;
+      App.state.packing.customItems.push({
         id: `cpack_${Date.now()}`,
         text,
         category: targetCat,
@@ -211,20 +212,20 @@
     });
 
     resetPackingBtn?.addEventListener('click', () => {
-      const activeCat = App.state.packingTab || 'food';
+      const activeCat = App.state.packing.activeTab || 'food';
       if (activeCat === 'all') {
-        App.state.packing = {};
-        App.state.customPacking.forEach((i) => {
+        App.state.packing.checked = {};
+        App.state.packing.customItems.forEach((i) => {
           i.done = false;
         });
         App.showToast('Toată lista „De luat” a fost resetată');
       } else {
         App.DATA.packingGroups.forEach((g) => {
           if ((g.category || 'other') === activeCat) {
-            g.items.forEach((it) => delete App.state.packing[it.id]);
+            g.items.forEach((it) => delete App.state.packing.checked[it.id]);
           }
         });
-        App.state.customPacking.forEach((i) => {
+        App.state.packing.customItems.forEach((i) => {
           if ((i.category || 'other') === activeCat) i.done = false;
         });
         App.showToast(`Listă resetată: ${getPackingShortLabel(activeCat)}`);

@@ -35,20 +35,20 @@
   };
 
   const isRateUpdatedToday = () => {
-    if (!App.state.exchangeRateUpdatedAt) return false;
-    const dt = new Date(App.state.exchangeRateUpdatedAt);
+    if (!App.state.currency.updatedAt) return false;
+    const dt = new Date(App.state.currency.updatedAt);
     if (Number.isNaN(dt.getTime())) return false;
     return getLocalDateKey(dt) === getLocalDateKey();
   };
 
   const getActiveRate = () =>
-    App.state.convInverted
-      ? parseFloat(App.state.exchangeRateInverse) || DEFAULT_MDL_TO_RON
-      : parseFloat(App.state.exchangeRate) || DEFAULT_RON_TO_MDL;
+    App.state.currency.inverted
+      ? parseFloat(App.state.currency.mdlToRon) || DEFAULT_MDL_TO_RON
+      : parseFloat(App.state.currency.ronToMdl) || DEFAULT_RON_TO_MDL;
 
   const formatRate = (rate) => {
     const num = Number(rate);
-    const fallback = App.state.convInverted ? DEFAULT_MDL_TO_RON : DEFAULT_RON_TO_MDL;
+    const fallback = App.state.currency.inverted ? DEFAULT_MDL_TO_RON : DEFAULT_RON_TO_MDL;
     if (!Number.isFinite(num) || num <= 0) return fallback.toFixed(4);
     return new Intl.NumberFormat('en-US', {
       minimumFractionDigits: 4,
@@ -64,17 +64,18 @@
   };
 
   const shouldFetchExchangeRate = () => {
+    const cur = App.state.currency;
     if (
-      !App.state.exchangeRateApiUpdatedAt ||
-      !hasFullPrecision(App.state.exchangeRate) ||
-      !hasFullPrecision(App.state.exchangeRateInverse) ||
-      App.state.exchangeRateSource !== 'api-dual'
+      !cur.apiUpdatedAt ||
+      !hasFullPrecision(cur.ronToMdl) ||
+      !hasFullPrecision(cur.mdlToRon) ||
+      cur.source !== 'api-dual'
     ) {
       return true;
     }
 
-    if (App.state.exchangeRateNextUpdateAt) {
-      const nextMs = new Date(App.state.exchangeRateNextUpdateAt).getTime();
+    if (cur.nextUpdateAt) {
+      const nextMs = new Date(cur.nextUpdateAt).getTime();
       if (!Number.isNaN(nextMs)) {
         return Date.now() >= nextMs;
       }
@@ -164,14 +165,15 @@
     if (!convRateUpdated) return;
     convRateUpdated.innerHTML = isFetchingRate
       ? `${App.ico('rotate-ccw', 'ico-xs ico-spin')} Se actualizează cursul zilnic...`
-      : `${App.ico('clock', 'ico-xs')} ${formatRateTimestamp(App.state.exchangeRateApiUpdatedAt)}`;
+      : `${App.ico('clock', 'ico-xs')} ${formatRateTimestamp(App.state.currency.apiUpdatedAt)}`;
   };
 
   const updateConverterSummary = () => {
     if (!converterSummarySub || !convLeft || !convRight) return;
     const rate = getActiveRate();
-    const leftCurr = App.state.convInverted ? 'MDL' : 'RON';
-    const rightCurr = App.state.convInverted ? 'RON' : 'MDL';
+    const isInverted = App.state.currency.inverted;
+    const leftCurr = isInverted ? 'MDL' : 'RON';
+    const rightCurr = isInverted ? 'RON' : 'MDL';
     const lVal = convLeft.value !== '' ? convLeft.value : '0';
     const rVal = convRight.textContent.trim() || '0';
     converterSummarySub.textContent = `${lVal} ${leftCurr} = ${rVal} ${rightCurr} (curs ${formatRate(rate)})`;
@@ -189,12 +191,13 @@
   const syncConverterInputs = () => {
     if (!convLeft || !convRight || !convRate) return;
     const rate = getActiveRate();
-    const leftCurr = App.state.convInverted ? 'MDL' : 'RON';
-    const rightCurr = App.state.convInverted ? 'RON' : 'MDL';
+    const isInverted = App.state.currency.inverted;
+    const leftCurr = isInverted ? 'MDL' : 'RON';
+    const rightCurr = isInverted ? 'RON' : 'MDL';
 
     convRate.innerHTML = `<span class="rate-unit">1 ${leftCurr} =</span> <strong>${formatRate(rate)}</strong> <span class="rate-unit">${rightCurr}</span>`;
 
-    if (App.state.convInverted) {
+    if (isInverted) {
       if (converterTitle) converterTitle.innerHTML = `${App.ico('arrow-left-right')} Calculator MDL → RON`;
       if (convLeftLabel) convLeftLabel.textContent = 'MDL (Moldova)';
       if (convRightLabel) convRightLabel.textContent = 'RON (România)';
@@ -206,7 +209,7 @@
       convLeft.placeholder = '100';
     }
 
-    convLeft.value = App.state.lastConvInput ?? DEFAULT_INPUT;
+    convLeft.value = App.state.currency.lastInput ?? DEFAULT_INPUT;
     convRight.textContent = convertLeftToRight(parseFloat(convLeft.value), rate);
     updateConverterSummary();
     renderRateStatus();
@@ -222,12 +225,14 @@
     isFetchingRate = false;
 
     if (response.ok && response.data) {
-      App.state.exchangeRate = response.data.ronToMdl;
-      App.state.exchangeRateInverse = response.data.mdlToRon;
-      App.state.exchangeRateUpdatedAt = response.data.updatedAt;
-      App.state.exchangeRateApiUpdatedAt = response.data.apiUpdatedAt;
-      App.state.exchangeRateNextUpdateAt = response.data.nextUpdateAt;
-      App.state.exchangeRateSource = 'api-dual';
+      Object.assign(App.state.currency, {
+        ronToMdl: response.data.ronToMdl,
+        mdlToRon: response.data.mdlToRon,
+        updatedAt: response.data.updatedAt,
+        apiUpdatedAt: response.data.apiUpdatedAt,
+        nextUpdateAt: response.data.nextUpdateAt,
+        source: 'api-dual'
+      });
       App.saveState();
       syncConverterInputs();
       App.updateFuelCalculator?.();
@@ -245,19 +250,18 @@
 
     convLeft.addEventListener('input', () => {
       const r = getActiveRate();
-      App.state.lastConvInput = convLeft.value;
+      App.state.currency.lastInput = convLeft.value;
       convRight.textContent = convertLeftToRight(parseFloat(convLeft.value), r);
       App.saveState();
       updateConverterSummary();
     });
 
     convSwapBtn?.addEventListener('click', () => {
-      const prevRight = convRight.textContent.trim();
-      App.state.convInverted = !App.state.convInverted;
-      if (prevRight !== '' && prevRight !== '0') App.state.lastConvInput = prevRight;
+      App.state.currency.inverted = !App.state.currency.inverted;
+      App.state.currency.lastInput = DEFAULT_INPUT;
       App.saveState();
       syncConverterInputs();
-      App.showToast(App.state.convInverted ? 'Inversat: MDL → RON' : 'Normal: RON → MDL');
+      App.showToast(App.state.currency.inverted ? 'Inversat: MDL → RON' : 'Normal: RON → MDL');
     });
 
     window.addEventListener('online', () => {

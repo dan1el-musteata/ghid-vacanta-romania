@@ -46,9 +46,9 @@
   };
 
   const updateHeroAndAccommodationLinks = () => {
-    const border = App.DATA.borders[App.state.selectedBorder] ?? App.DATA.borders.sculeni;
+    const border = App.DATA.borders[App.state.route.border] ?? App.DATA.borders.sculeni;
     const acc = App.DATA.accommodation;
-    const isWaze = App.state.navApp === 'waze';
+    const isWaze = App.state.preferences.navApp === 'waze';
 
     if (heroStatKm) heroStatKm.textContent = border.km;
     if (heroStatTime) heroStatTime.textContent = border.time.replace(' + vamă', '');
@@ -110,7 +110,7 @@
   const renderPlanItinerary = () => {
     if (!planDayTabs || !planDayCard || !App.DATA.itinerary) return;
 
-    const activeDay = App.DATA.itinerary[App.state.activeDay] ? App.state.activeDay : '1';
+    const activeDay = App.DATA.itinerary[App.state.plan.activeDay] ? App.state.plan.activeDay : '1';
 
     planDayTabs.innerHTML = `<div class="day-tabs-grid">${DAY_KEYS.map((key) => {
       const d = App.DATA.itinerary[key];
@@ -131,7 +131,7 @@
     let cta = day.cta;
 
     if (activeDay === '2' && day.variants) {
-      const vKey = App.state.day2Variant === 'B' ? 'B' : 'A';
+      const vKey = App.state.plan.day2Variant === 'B' ? 'B' : 'A';
       const activeVar = day.variants[vKey];
       steps = activeVar.steps;
       cta = activeVar.cta;
@@ -183,7 +183,7 @@
 
     planDayTabs.querySelectorAll('.day-pill-card').forEach((btn) => {
       btn.addEventListener('click', () => {
-        App.state.activeDay = btn.dataset.planDay;
+        App.state.plan.activeDay = btn.dataset.planDay;
         App.saveState();
         renderPlanItinerary();
       });
@@ -191,10 +191,10 @@
 
     planDayCard.querySelectorAll('#day2VariantControl .seg-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        App.state.day2Variant = btn.dataset.variant;
+        App.state.plan.day2Variant = btn.dataset.variant;
         App.saveState();
         renderPlanItinerary();
-        App.showToast(`Plan Ziua 2: Varianta ${App.state.day2Variant} salvată`);
+        App.showToast(`Plan Ziua 2: Varianta ${App.state.plan.day2Variant} salvată`);
       });
     });
   };
@@ -222,7 +222,7 @@
   };
 
   const syncTripNotes = () => {
-    if (tripNotesEl) tripNotesEl.value = App.state.notes || '';
+    if (tripNotesEl) tripNotesEl.value = App.state.plan.notes || '';
   };
 
   const initPlan = () => {
@@ -231,7 +231,7 @@
     if (tripNotesEl) {
       syncTripNotes();
       tripNotesEl.addEventListener('input', () => {
-        App.state.notes = tripNotesEl.value;
+        App.state.plan.notes = tripNotesEl.value;
         if (notesStatusEl) notesStatusEl.textContent = 'Se salvează...';
         clearTimeout(notesSaveTimer);
         notesSaveTimer = setTimeout(() => {

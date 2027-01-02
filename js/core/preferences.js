@@ -14,11 +14,12 @@
   const metaThemeColor = document.querySelector('meta[name="theme-color"]');
 
   const applyPreferences = () => {
-    const isDark = App.state.theme === 'dark';
-    const isDriving = Boolean(App.state.drivingMode);
+    const prefs = App.state.preferences;
+    const isDark = prefs.theme === 'dark';
+    const isDriving = Boolean(prefs.drivingMode);
 
     document.body.classList.toggle('dark', isDark);
-    document.body.classList.toggle('font-large', App.state.fontSize === 'large');
+    document.body.classList.toggle('font-large', prefs.fontSize === 'large');
     document.body.classList.toggle('driving-mode', isDriving);
 
     if (quickThemeBtn) {
@@ -31,24 +32,25 @@
     }
     if (settingDriving) settingDriving.checked = isDriving;
     if (settingDark) settingDark.checked = isDark;
-    if (settingLargeFont) settingLargeFont.checked = App.state.fontSize === 'large';
+    if (settingLargeFont) settingLargeFont.checked = prefs.fontSize === 'large';
     if (metaThemeColor) {
       metaThemeColor.setAttribute('content', isDark ? THEME_COLORS.dark : THEME_COLORS.light);
     }
 
     document.querySelectorAll('#settingNavApp .seg-btn').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.nav === App.state.navApp);
+      btn.classList.toggle('active', btn.dataset.nav === prefs.navApp);
     });
 
     App.updateHeroAndAccommodationLinks?.();
   };
 
   const toggleDrivingMode = (nextState) => {
-    App.state.drivingMode = typeof nextState === 'boolean' ? nextState : !App.state.drivingMode;
+    const prefs = App.state.preferences;
+    prefs.drivingMode = typeof nextState === 'boolean' ? nextState : !prefs.drivingMode;
     App.saveState();
     applyPreferences();
     App.showToast(
-      App.state.drivingMode ? 'Mod condus activat (butoane mari)' : 'Mod condus dezactivat'
+      prefs.drivingMode ? 'Mod condus activat (butoane mari)' : 'Mod condus dezactivat'
     );
   };
 

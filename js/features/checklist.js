@@ -55,7 +55,8 @@
   const renderChecklist = () => {
     if (!checklistContainer) return;
 
-    const activeCat = CHECKLIST_META[App.state.checklistTab] ? App.state.checklistTab : 'daniel';
+    const cl = App.state.checklist;
+    const activeCat = CHECKLIST_META[cl.activeTab] ? cl.activeTab : 'daniel';
 
     const stats = {
       all: { done: 0, total: 0 },
@@ -68,7 +69,7 @@
     App.DATA.checklistGroups.forEach((group) => {
       const cat = stats[group.category] ? group.category : 'car';
       group.items.forEach((item) => {
-        const checked = Boolean(App.state.checklist[item.id]);
+        const checked = Boolean(cl.checked[item.id]);
         stats.all.total++;
         stats[cat].total++;
         if (checked) {
@@ -78,7 +79,7 @@
       });
     });
 
-    App.state.customChecklist.forEach((item) => {
+    cl.customItems.forEach((item) => {
       const cat = stats[item.category] ? item.category : 'documents';
       stats.all.total++;
       stats[cat].total++;
@@ -110,7 +111,7 @@
 
       html += `<div class="check-group-title">${App.ico(group.icon || 'check-square', 'ico-xs')} ${group.title}</div>`;
       group.items.forEach((item) => {
-        const checked = Boolean(App.state.checklist[item.id]);
+        const checked = Boolean(cl.checked[item.id]);
         html += `
           <label class="check-item${checked ? ' done' : ''}">
             <input type="checkbox" data-check-id="${item.id}"${checked ? ' checked' : ''} />
@@ -123,7 +124,7 @@
       });
     });
 
-    const visibleCustom = App.state.customChecklist.filter((item) => {
+    const visibleCustom = cl.customItems.filter((item) => {
       const cat = item.category || 'documents';
       return activeCat === 'all' || cat === activeCat;
     });
@@ -173,7 +174,7 @@
 
     document.querySelectorAll('#checklistFilterBar .cl-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
-        App.state.checklistTab = btn.dataset.clTab;
+        App.state.checklist.activeTab = btn.dataset.clTab;
         App.saveState();
         renderChecklist();
       });
@@ -185,9 +186,9 @@
 
       const { checkId, customId } = cb.dataset;
       if (checkId) {
-        App.state.checklist[checkId] = cb.checked;
+        App.state.checklist.checked[checkId] = cb.checked;
       } else if (customId) {
-        const found = App.state.customChecklist.find((i) => i.id === customId);
+        const found = App.state.checklist.customItems.find((i) => i.id === customId);
         if (found) found.done = cb.checked;
       }
       App.saveState();
@@ -198,7 +199,7 @@
       const delBtn = e.target.closest('[data-del-custom]');
       if (!delBtn) return;
       const { delCustom: id } = delBtn.dataset;
-      App.state.customChecklist = App.state.customChecklist.filter((i) => i.id !== id);
+      App.state.checklist.customItems = App.state.checklist.customItems.filter((i) => i.id !== id);
       App.saveState();
       renderChecklist();
       App.showToast('Element șters din checklist');
@@ -208,8 +209,8 @@
       e.preventDefault();
       const text = newChecklistInput?.value.trim() ?? '';
       if (!text) return;
-      const targetCat = App.state.checklistTab === 'all' ? 'documents' : App.state.checklistTab;
-      App.state.customChecklist.push({
+      const targetCat = App.state.checklist.activeTab === 'all' ? 'documents' : App.state.checklist.activeTab;
+      App.state.checklist.customItems.push({
         id: `custom_${Date.now()}`,
         text,
         category: targetCat,
@@ -222,20 +223,20 @@
     });
 
     resetChecklistBtn?.addEventListener('click', () => {
-      const activeCat = App.state.checklistTab || 'all';
+      const activeCat = App.state.checklist.activeTab || 'all';
       if (activeCat === 'all') {
-        App.state.checklist = {};
-        App.state.customChecklist.forEach((i) => {
+        App.state.checklist.checked = {};
+        App.state.checklist.customItems.forEach((i) => {
           i.done = false;
         });
         App.showToast('Tot checklist-ul a fost resetat');
       } else {
         App.DATA.checklistGroups.forEach((g) => {
           if ((g.category || 'car') === activeCat) {
-            g.items.forEach((it) => delete App.state.checklist[it.id]);
+            g.items.forEach((it) => delete App.state.checklist.checked[it.id]);
           }
         });
-        App.state.customChecklist.forEach((i) => {
+        App.state.checklist.customItems.forEach((i) => {
           if ((i.category || 'documents') === activeCat) i.done = false;
         });
         App.showToast(`Checklist resetat: ${getCategoryShortLabel(activeCat)}`);

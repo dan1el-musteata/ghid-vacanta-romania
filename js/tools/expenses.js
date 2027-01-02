@@ -26,15 +26,37 @@
   const expConvertPreview = document.getElementById('expConvertPreview');
   const expNoteInput = document.getElementById('expNoteInput');
   const expCategoryControl = document.getElementById('expCategoryControl');
-  const expFilterBar = document.getElementById('expFilterBar');
+  const expFilterSelect = document.getElementById('expFilterSelect');
+  const expFilterTrigger = document.getElementById('expFilterTrigger');
+  const expFilterLabel = document.getElementById('expFilterLabel');
+  const expFilterTotal = document.getElementById('expFilterTotal');
+  const expFilterMenu = document.getElementById('expFilterMenu');
   const expensesList = document.getElementById('expensesList');
+  const exportExpensesBtn = document.getElementById('exportExpensesBtn');
+  const importExpensesBtn = document.getElementById('importExpensesBtn');
+  const importExpensesInput = document.getElementById('importExpensesInput');
   const clearExpensesWrap = document.getElementById('clearExpensesWrap');
   const clearExpensesBtn = document.getElementById('clearExpensesBtn');
 
   let selectedCategory = 'food';
   let activeFilter = 'all';
+  let isFilterDropdownOpen = false;
 
-  const getCurrentRonToMdlRate = () => parseFloat(App.state.exchangeRate) || DEFAULT_RON_TO_MDL;
+  const setFilterDropdownOpen = (open) => {
+    isFilterDropdownOpen = Boolean(open);
+    expFilterSelect?.classList.toggle('is-open', isFilterDropdownOpen);
+    expFilterTrigger?.setAttribute('aria-expanded', String(isFilterDropdownOpen));
+  };
+
+  const getCurrentRonToMdlRate = () => parseFloat(App.state.currency.ronToMdl) || DEFAULT_RON_TO_MDL;
+
+  const formatSpacedMoney = (num) => {
+    const val = Number(num);
+    if (!Number.isFinite(val)) return '0';
+    const [intPart, decPart] = Number(val.toFixed(2)).toString().split('.');
+    const spacedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+    return decPart ? `${spacedInt}.${decPart}` : spacedInt;
+  };
 
   const formatRateShort = (rate) =>
     Number.isFinite(rate) ? Number(rate).toFixed(4) : DEFAULT_RON_TO_MDL.toFixed(4);
@@ -48,7 +70,7 @@
 
   const updateExpensePreview = () => {
     if (!expConvertPreview) return;
-    const curr = App.state.expenseCurrency === 'RON' ? 'RON' : 'MDL';
+    const curr = App.state.expenses.currency === 'RON' ? 'RON' : 'MDL';
     const rawVal = parseFloat(expAmountInput?.value ?? '');
 
     if (curr !== 'RON' || !Number.isFinite(rawVal) || rawVal <= 0) {
@@ -58,7 +80,7 @@
     }
 
     const rate = getCurrentRonToMdlRate();
-    const convertedMdl = App.formatMoney(rawVal * rate);
+    const convertedMdl = formatSpacedMoney(rawVal * rate);
     expConvertPreview.style.display = 'flex';
     expConvertPreview.innerHTML =
       `${App.ico('arrow-left-right', 'ico-xs')} Se va înregistra: <strong>${convertedMdl} MDL</strong> <span>(curs ${formatRateShort(rate)})</span>`;
@@ -87,7 +109,7 @@
   };
 
   const syncCurrencyControl = () => {
-    const curr = App.state.expenseCurrency === 'RON' ? 'RON' : 'MDL';
+    const curr = App.state.expenses.currency === 'RON' ? 'RON' : 'MDL';
     document.querySelectorAll('#expenseCurrencyControl .seg-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.ecurr === curr);
     });
@@ -98,9 +120,9 @@
   };
 
   const renderExpenses = () => {
-    const items = Array.isArray(App.state.expenses) ? App.state.expenses : [];
+    const items = Array.isArray(App.state.expenses.items) ? App.state.expenses.items : [];
     const totalMdlVal = items.reduce((sum, item) => sum + (Number(item.amountMdl) || 0), 0);
-    const formattedTotal = App.formatMoney(totalMdlVal);
+    const formattedTotal = formatSpacedMoney(totalMdlVal);
     const countLabel = items.length === 1 ? '1 cheltuială' : `${items.length} cheltuieli`;
 
     if (expTotalMdl) expTotalMdl.textContent = `${formattedTotal} MDL`;
@@ -109,10 +131,11 @@
 
     syncCurrencyControl();
 
-    if (expFilterBar) {
+    if (expFilterSelect && expFilterMenu) {
       if (items.length === 0) {
-        expFilterBar.style.display = 'none';
-        expFilterBar.innerHTML = '';
+        setFilterDropdownOpen(false);
+        expFilterSelect.style.display = 'none';
+        expFilterMenu.innerHTML = '';
         activeFilter = 'all';
       } else {
         const usedCats = EXPENSE_CATEGORIES.filter((cat) => items.some((i) => i.category === cat.id));
@@ -120,32 +143,69 @@
           activeFilter = 'all';
         }
 
-        const catChips = usedCats.map((cat) => {
-          const catMdl = items
-            .filter((i) => i.category === cat.id)
-            .reduce((sum, i) => sum + (Number(i.amountMdl) || 0), 0);
-          return `
-            <button
-              type="button"
-              class="exp-filter-chip${activeFilter === cat.id ? ' active' : ''}"
-              data-exp-filter="${cat.id}"
-            >
-              ${App.ico(cat.icon, 'ico-xs')} ${cat.label} (${App.formatMoney(catMdl)} MDL)
-            </button>
+        const options = [
+          {
+            id: 'all',
+            label: `Toate (${items.length})`,
+            icon: 'credit-card',
+            totalMdl: totalMdlVal
+          },
+          ...usedCats.map((cat) => {
+            const catItems = items.filter((i) => i.category === cat.id);
+            const catMdl = catItems.reduce((sum, i) => sum + (Number(i.amountMdl) || 0), 0);
+            return {
+              id: cat.id,
+              label: `${cat.label} (${catItems.length})`,
+              icon: cat.icon,
+              totalMdl: catMdl
+            };
+          })
+        ];
+
+        const activeOpt = options.find((opt) => opt.id === activeFilter) ?? options[0];
+
+        expFilterSelect.style.display = 'block';
+        if (expFilterLabel) {
+          expFilterLabel.innerHTML = `
+            <span class="cs-trigger-ico">${App.ico(activeOpt.icon, 'ico-xs')}</span>
+            <span class="cs-trigger-name">${activeOpt.label}</span>
           `;
-        });
+        }
+        if (expFilterTotal) {
+          expFilterTotal.textContent = `${formatSpacedMoney(activeOpt.totalMdl)} MDL`;
+        }
 
-        expFilterBar.style.display = 'flex';
-        expFilterBar.innerHTML = `
-          <button type="button" class="exp-filter-chip${activeFilter === 'all' ? ' active' : ''}" data-exp-filter="all">
-            Toate (${items.length})
-          </button>
-          ${catChips.join('')}
-        `;
+        expFilterMenu.innerHTML = options
+          .map((opt) => {
+            const isSelected = opt.id === activeFilter;
+            const checkIcon = isSelected
+              ? `<span class="cs-check">${App.ico('check', 'ico-xs')}</span>`
+              : '';
+            return `
+              <button
+                type="button"
+                role="option"
+                aria-selected="${isSelected}"
+                class="cs-option${isSelected ? ' active' : ''}"
+                data-exp-filter="${opt.id}"
+              >
+                <span class="cs-option-left">
+                  ${App.ico(opt.icon, 'ico-xs')}
+                  <span class="cs-option-name">${opt.label}</span>
+                </span>
+                <span class="cs-option-right">
+                  <span class="cs-temp">${formatSpacedMoney(opt.totalMdl)} MDL</span>
+                  ${checkIcon}
+                </span>
+              </button>
+            `;
+          })
+          .join('');
 
-        expFilterBar.querySelectorAll('.exp-filter-chip').forEach((btn) => {
+        expFilterMenu.querySelectorAll('.cs-option').forEach((btn) => {
           btn.addEventListener('click', () => {
             activeFilter = btn.dataset.expFilter;
+            setFilterDropdownOpen(false);
             renderExpenses();
           });
         });
@@ -172,9 +232,9 @@
       .map((item) => {
         const cat = CATEGORY_MAP[item.category] ?? CATEGORY_MAP.other;
         const title = item.note ? App.escapeHtml(item.note) : cat.label;
-        const lockedMdl = `${App.formatMoney(item.amountMdl)} MDL`;
+        const lockedMdl = `${formatSpacedMoney(item.amountMdl)} MDL`;
         const origSub = item.originalCurrency === 'RON'
-          ? `<span class="exp-item-conv">${App.formatMoney(item.originalAmount)} RON${item.rateUsed ? ` · ${formatRateShort(item.rateUsed)}` : ''}</span>`
+          ? `<span class="exp-item-conv">${formatSpacedMoney(item.originalAmount)} RON${item.rateUsed ? ` · ${formatRateShort(item.rateUsed)}` : ''}</span>`
           : '';
         const timeStr = formatExpenseTime(item.createdAt);
 
@@ -206,7 +266,7 @@
     expensesList.querySelectorAll('.exp-del-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const delId = btn.dataset.expDel;
-        App.state.expenses = App.state.expenses.filter((item) => item.id !== delId);
+        App.state.expenses.items = App.state.expenses.items.filter((item) => item.id !== delId);
         App.saveState();
         renderExpenses();
         App.showToast('Cheltuială ștearsă');
@@ -214,10 +274,146 @@
     });
   };
 
+  const buildExportFileName = () => {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `trip-ro-expenses-${y}-${m}-${d}.json`;
+  };
+
+  const downloadJsonFallback = (jsonStr, fileName) => {
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const handleExportExpenses = async () => {
+    const items = Array.isArray(App.state.expenses.items) ? App.state.expenses.items : [];
+    if (items.length === 0) {
+      App.showToast('Nu ai încă cheltuieli de trimis');
+      return;
+    }
+
+    const fileName = buildExportFileName();
+    const payload = {
+      app: 'trip-ro',
+      type: 'expenses',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      expenses: items
+    };
+    const jsonStr = JSON.stringify(payload, null, 2);
+
+    try {
+      if (typeof File !== 'undefined' && navigator.share && navigator.canShare) {
+        const file = new File([jsonStr], fileName, { type: 'application/json' });
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: 'Trip RO Expenses'
+          });
+          App.showToast('Fișier pregătit pentru partajare');
+          return;
+        }
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+
+    downloadJsonFallback(jsonStr, fileName);
+    App.showToast(`Exportat: ${fileName}`);
+  };
+
+  const normalizeImportedExpense = (raw) => {
+    if (!raw || typeof raw !== 'object') return null;
+
+    const amountMdl = Number(raw.amountMdl);
+    if (!Number.isFinite(amountMdl) || amountMdl <= 0) return null;
+
+    const origCurr = raw.originalCurrency === 'RON' ? 'RON' : 'MDL';
+    const origAmount = Number(raw.originalAmount);
+    const rateUsed = origCurr === 'RON' && Number.isFinite(Number(raw.rateUsed))
+      ? Number(raw.rateUsed)
+      : null;
+
+    return {
+      id: typeof raw.id === 'string' && raw.id.trim() ? raw.id.trim() : `exp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      amountMdl: Number(amountMdl.toFixed(2)),
+      originalAmount: Number.isFinite(origAmount) && origAmount > 0 ? Number(origAmount.toFixed(2)) : Number(amountMdl.toFixed(2)),
+      originalCurrency: origCurr,
+      rateUsed,
+      category: CATEGORY_MAP[raw.category] ? raw.category : 'other',
+      note: typeof raw.note === 'string' ? raw.note.trim() : '',
+      createdAt: typeof raw.createdAt === 'string' && !Number.isNaN(Date.parse(raw.createdAt))
+        ? raw.createdAt
+        : new Date().toISOString()
+    };
+  };
+
+  const handleImportFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      const rawList = Array.isArray(parsed)
+        ? parsed
+        : parsed?.type === 'expenses' && Array.isArray(parsed.expenses)
+          ? parsed.expenses
+          : null;
+
+      if (!rawList) {
+        App.showToast('Fișier invalid — alege un fișier .json de cheltuieli');
+        return;
+      }
+
+      const validItems = rawList.map(normalizeImportedExpense).filter(Boolean);
+      if (validItems.length === 0) {
+        App.showToast('Fișierul nu conține cheltuieli valide');
+        return;
+      }
+
+      const existingIds = new Set((App.state.expenses.items ?? []).map((item) => item.id));
+      const newItems = validItems.filter((item) => !existingIds.has(item.id));
+      const skippedCount = validItems.length - newItems.length;
+
+      if (newItems.length === 0) {
+        App.showToast('Toate cheltuielile din fișier există deja');
+        return;
+      }
+
+      App.state.expenses.items = [...newItems, ...(App.state.expenses.items ?? [])].sort(
+        (a, b) => Date.parse(b.createdAt || 0) - Date.parse(a.createdAt || 0)
+      );
+      activeFilter = 'all';
+      App.saveState();
+      renderExpenses();
+
+      const addedLabel = newItems.length === 1 ? '1 cheltuială nouă' : `${newItems.length} cheltuieli noi`;
+      App.showToast(
+        skippedCount > 0
+          ? `Importat: ${addedLabel} (${skippedCount} deja existente)`
+          : `Importat: ${addedLabel}!`
+      );
+    } catch {
+      App.showToast('Nu s-a putut citi fișierul JSON');
+    } finally {
+      e.target.value = '';
+    }
+  };
+
   const initExpenses = () => {
     document.querySelectorAll('#expenseCurrencyControl .seg-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        App.state.expenseCurrency = btn.dataset.ecurr;
+        App.state.expenses.currency = btn.dataset.ecurr;
         App.saveState();
         syncCurrencyControl();
       });
@@ -233,14 +429,14 @@
         return;
       }
 
-      const curr = App.state.expenseCurrency === 'RON' ? 'RON' : 'MDL';
+      const curr = App.state.expenses.currency === 'RON' ? 'RON' : 'MDL';
       const rateAtEntry = curr === 'RON' ? getCurrentRonToMdlRate() : null;
       const lockedAmountMdl = curr === 'RON'
         ? Number((rawAmount * rateAtEntry).toFixed(2))
         : Number(rawAmount.toFixed(2));
       const note = expNoteInput?.value.trim() ?? '';
 
-      App.state.expenses.unshift({
+      App.state.expenses.items.unshift({
         id: `exp_${Date.now()}`,
         amountMdl: lockedAmountMdl,
         originalAmount: Number(rawAmount.toFixed(2)),
@@ -258,14 +454,35 @@
       renderExpenses();
       App.showToast(
         curr === 'RON'
-          ? `Adăugat: ${App.formatMoney(lockedAmountMdl)} MDL (${App.formatMoney(rawAmount)} RON)`
-          : `Adăugat: ${App.formatMoney(lockedAmountMdl)} MDL`
+          ? `Adăugat: ${formatSpacedMoney(lockedAmountMdl)} MDL (${formatSpacedMoney(rawAmount)} RON)`
+          : `Adăugat: ${formatSpacedMoney(lockedAmountMdl)} MDL`
       );
     });
 
+    expFilterTrigger?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setFilterDropdownOpen(!isFilterDropdownOpen);
+    });
+
+    document.addEventListener('click', (e) => {
+      if (isFilterDropdownOpen && expFilterSelect && !expFilterSelect.contains(e.target)) {
+        setFilterDropdownOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isFilterDropdownOpen) {
+        setFilterDropdownOpen(false);
+      }
+    });
+
+    exportExpensesBtn?.addEventListener('click', handleExportExpenses);
+    importExpensesBtn?.addEventListener('click', () => importExpensesInput?.click());
+    importExpensesInput?.addEventListener('change', handleImportFileChange);
+
     clearExpensesBtn?.addEventListener('click', () => {
       if (!window.confirm('Ștergi toate cheltuielile salvate?')) return;
-      App.state.expenses = [];
+      App.state.expenses.items = [];
       activeFilter = 'all';
       App.saveState();
       renderExpenses();

@@ -24,7 +24,6 @@
   const weatherSelectMenu = document.getElementById('weatherSelectMenu');
   const weatherDisplay = document.getElementById('weatherDisplay');
   const weatherLastUpdated = document.getElementById('weatherLastUpdated');
-  const weatherUpdateBtn = document.getElementById('weatherUpdateBtn');
   const heroStatTemp = document.getElementById('heroStatTemp');
   const heroTempBadge = document.getElementById('heroTempBadge');
   const planWeatherCard = document.getElementById('planWeatherCard');
@@ -32,6 +31,7 @@
   let isForecastOpen = false;
   let isDropdownOpen = false;
   let isFetching = false;
+  let fetchRequestSeq = 0;
   let isHeroFetching = false;
   let heroRefreshTimer = null;
 
@@ -157,11 +157,7 @@
 
   const formatSnowMm = (mm) => {
     if (!mm || mm <= 0) return '0 mm';
-    if (mm >= 10) {
-      const cm = Number((mm / 10).toFixed(1));
-      return `${mm} mm (${cm} cm)`;
-    }
-    return `${mm} mm`;
+    return `${Math.round(mm)} mm`;
   };
 
   const buildDaySnowBadge = (day) => {
@@ -309,7 +305,7 @@
         lng: p.lng
       }));
 
-    const customPlaces = (App.state.customPlaces ?? [])
+    const customPlaces = (App.state.places.customPlaces ?? [])
       .filter((p) => typeof p.lat === 'number' && typeof p.lng === 'number')
       .map((p) => ({
         id: p.id,
@@ -325,7 +321,7 @@
 
   const getActiveLocation = () => {
     const list = getAllWeatherLocations();
-    return list.find((loc) => loc.id === App.state.weatherLocation) ?? list[0];
+    return list.find((loc) => loc.id === App.state.weather.selectedLocation) ?? list[0];
   };
 
   const setDropdownOpen = (open) => {
@@ -366,7 +362,7 @@
   };
 
   const syncHeroWeather = () => {
-    const gemeneaCache = App.state.weatherCache?.[HERO_WEATHER_ID];
+    const gemeneaCache = App.state.weather.cache?.[HERO_WEATHER_ID];
 
     if (heroStatTemp) {
       heroStatTemp.textContent = gemeneaCache?.current ? `${gemeneaCache.current.temp}°C` : '—';
@@ -511,7 +507,7 @@
     if (!place || typeof place.lat !== 'number' || typeof place.lng !== 'number') return '';
 
     const cacheKey = getPlaceWeatherKey(place.id);
-    const cached = App.state.weatherCache?.[cacheKey] ?? null;
+    const cached = App.state.weather.cache?.[cacheKey] ?? null;
 
     if (!cached?.current) {
       return `
@@ -541,20 +537,16 @@
 
     const sunsetMeta = current.sunset || today?.sunset;
     const fogWarn = isLowVisibility(current.visibilityM);
-    const sunBadges = [];
-    if (sunsetMeta) {
-      sunBadges.push(
-        `<span class="pw-card-pill is-sunset">${App.ico('sunset', 'ico-xs')} Apus: ${sunsetMeta}</span>`
-      );
-    }
-    if (typeof current.visibilityM === 'number') {
-      const visLabel = fogWarn
-        ? `Ceață: ${formatVisibility(current.visibilityM)}`
-        : `Vizibilitate: ${formatVisibility(current.visibilityM)}`;
-      sunBadges.push(
-        `<span class="pw-card-pill${fogWarn ? ' is-fog' : ''}">${App.ico('eye', 'ico-xs')} ${visLabel}</span>`
-      );
-    }
+    const sunsetBadgeHtml = sunsetMeta
+      ? `<span class="pw-card-pill is-sunset">${App.ico('sunset', 'ico-xs')} Apus: ${sunsetMeta}</span>`
+      : '';
+    const visBadgeHtml = typeof current.visibilityM === 'number'
+      ? `<span class="pw-card-pill${fogWarn ? ' is-fog' : ''}">${App.ico('eye', 'ico-xs')} ${
+          fogWarn
+            ? `Ceață: ${formatVisibility(current.visibilityM)}`
+            : `Vizibilitate: ${formatVisibility(current.visibilityM)}`
+        }</span>`
+      : '';
 
     return `
       <div class="place-weather-box">
@@ -577,11 +569,14 @@
         <div class="pw-card-meta">
           <span class="pw-card-pill">Se simte ${current.feelsLike}°C</span>
           <span class="pw-card-pill">Vânt ${current.windKmh} km/h</span>
-          <span class="pw-card-pill${hasSnow ? ' has-snow' : ''}">
-            ${App.ico('snowflake', 'ico-xs')} Zăpadă: ${formatSnowMm(snowDepthMm)}
-          </span>
+          ${sunsetBadgeHtml}
         </div>
-        ${sunBadges.length ? `<div class="pw-card-meta pw-card-meta-sub">${sunBadges.join('')}</div>` : ''}
+        <div class="pw-card-meta pw-card-meta-sub">
+          <span class="pw-card-pill${hasSnow ? ' has-snow' : ''}">
+            ${App.ico('snowflake', 'ico-xs')} Zăpadă: ${snowDepthMm} mm
+          </span>
+          ${visBadgeHtml}
+        </div>
         <div class="pw-card-updated-row">
           <span class="pw-card-updated">${App.ico('clock', 'ico-xs')} ${formatTimestamp(updatedAt)}</span>
         </div>
@@ -592,7 +587,7 @@
   const syncPlaceWeatherSlots = () => {
     const placesById = new Map();
     (App.DATA.places ?? []).forEach((p) => placesById.set(p.id, p));
-    (App.state.customPlaces ?? []).forEach((p) => {
+    (App.state.places.customPlaces ?? []).forEach((p) => {
       if (typeof p.lat === 'number' && typeof p.lng === 'number') {
         placesById.set(p.id, p);
       }
@@ -607,7 +602,7 @@
     const response = await fetchLocationWeather(location);
     if (response.ok && response.data) {
       const cacheKey = getPlaceWeatherKey(location.id);
-      App.state.weatherCache[cacheKey] = response.data;
+      App.state.weather.cache[cacheKey] = response.data;
       App.saveState();
       renderWeather();
     }
@@ -621,7 +616,7 @@
     const activeLoc = getActiveLocation();
     if (!activeLoc || !weatherSelectMenu || !weatherDisplay) return;
 
-    const cached = App.state.weatherCache?.[activeLoc.id] ?? null;
+    const cached = App.state.weather.cache?.[activeLoc.id] ?? null;
 
     if (weatherSelectLabel) {
       weatherSelectLabel.innerHTML = `
@@ -644,7 +639,7 @@
     weatherSelectMenu.innerHTML = locations
       .map((loc, idx) => {
         const isSelected = loc.id === activeLoc.id;
-        const locCache = App.state.weatherCache?.[loc.id];
+        const locCache = App.state.weather.cache?.[loc.id];
         const tempBadge = locCache?.current
           ? `<span class="cs-temp">${App.ico(locCache.current.icon, 'ico-xs')} ${locCache.current.temp}°C</span>`
           : '<span class="cs-temp is-empty">—</span>';
@@ -773,30 +768,29 @@
     } else {
       weatherDisplay.innerHTML = `
         <div class="weather-empty">
-          ${App.ico('cloud-sun', 'ico-lg')}
-          <p>Nu există date salvate pentru <strong>${activeLoc.name}</strong> (${activeLoc.subtitle}).</p>
-          <span>Apasă pe butonul de mai jos cât ai internet ca să salvezi prognoza offline.</span>
+          ${App.ico(isFetching ? 'rotate-ccw' : 'cloud-sun', isFetching ? 'ico-lg ico-spin' : 'ico-lg')}
+          <p>${isFetching ? `Se descarcă vremea pentru <strong>${activeLoc.name}</strong>...` : `Nu există date salvate pentru <strong>${activeLoc.name}</strong> (${activeLoc.subtitle}).`}</p>
+          <span>${isFetching ? 'O clipă…' : 'Selectează locația din listă cât ai internet ca să salvezi prognoza offline.'}</span>
         </div>
       `;
     }
 
     if (weatherLastUpdated) {
-      weatherLastUpdated.innerHTML = `${App.ico('clock', 'ico-xs')} ${formatTimestamp(cached?.updatedAt)}`;
-    }
-
-    if (weatherUpdateBtn) {
-      weatherUpdateBtn.disabled = isFetching;
-      weatherUpdateBtn.innerHTML = isFetching
-        ? `${App.ico('rotate-ccw', 'ico-sm ico-spin')} Se actualizează...`
-        : `${App.ico('rotate-ccw', 'ico-sm')} Actualizează ${activeLoc.name}`;
+      weatherLastUpdated.innerHTML = isFetching
+        ? `${App.ico('rotate-ccw', 'ico-xs ico-spin')} Se actualizează ${activeLoc.name}...`
+        : `${App.ico('clock', 'ico-xs')} ${formatTimestamp(cached?.updatedAt)}`;
     }
 
     weatherSelectMenu.querySelectorAll('.cs-option').forEach((btn) => {
       btn.addEventListener('click', () => {
-        App.state.weatherLocation = btn.dataset.weatherLoc;
+        const locId = btn.dataset.weatherLoc;
+        App.state.weather.selectedLocation = locId;
         App.saveState();
         setDropdownOpen(false);
         renderWeather();
+
+        const selectedLoc = getAllWeatherLocations().find((loc) => loc.id === locId);
+        if (selectedLoc) updateLocationWeather(selectedLoc);
       });
     });
   };
@@ -809,14 +803,14 @@
   };
 
   const getHeroCacheAgeMs = () => {
-    const cache = App.state.weatherCache?.[HERO_WEATHER_ID];
+    const cache = App.state.weather.cache?.[HERO_WEATHER_ID];
     if (!cache?.current || !cache.updatedAt) return Infinity;
     const updatedMs = new Date(cache.updatedAt).getTime();
     return Number.isNaN(updatedMs) ? Infinity : Math.max(0, Date.now() - updatedMs);
   };
 
   const isHeroCacheStale = () => {
-    const cache = App.state.weatherCache?.[HERO_WEATHER_ID];
+    const cache = App.state.weather.cache?.[HERO_WEATHER_ID];
     if (!cache?.current || !cache.current.sunset) return true;
     const arrivalEndMs = new Date(`${ARRIVAL_DATE}T23:59:59`).getTime();
     if (Date.now() <= arrivalEndMs && (!cache.arrival || !cache.arrival.sunset)) return true;
@@ -858,34 +852,38 @@
     }
   };
 
-  const handleUpdateClick = async () => {
-    if (isFetching) return;
-    const activeLoc = getActiveLocation();
-    if (!activeLoc) return;
+  const updateLocationWeather = async (location) => {
+    if (!location) return;
+    if (!navigator.onLine) {
+      if (!App.state.weather.cache?.[location.id]?.current) {
+        App.showToast('Fără internet — nu există date salvate pentru această locație');
+      }
+      return;
+    }
 
+    const reqId = ++fetchRequestSeq;
     isFetching = true;
     renderWeather();
 
-    const response = await fetchLocationWeather(activeLoc);
-    isFetching = false;
+    const response = await fetchLocationWeather(location);
+    if (reqId === fetchRequestSeq) {
+      isFetching = false;
+    }
 
     if (response.ok && response.data) {
-      App.state.weatherCache[activeLoc.id] = response.data;
+      const cacheKey = getPlaceWeatherKey(location.id);
+      App.state.weather.cache[cacheKey] = response.data;
       App.saveState();
       renderWeather();
-      if (activeLoc.id === HERO_WEATHER_ID) {
+      if (cacheKey === HERO_WEATHER_ID) {
         scheduleHeroAutoRefresh(HERO_REFRESH_INTERVAL_MS);
       }
-      App.showToast(`Vreme actualizată: ${activeLoc.name} (${response.data.current.temp}°C)`);
     } else {
       renderWeather();
-      App.showToast(response.error || 'Nu s-a putut actualiza vremea');
     }
   };
 
   const initWeather = () => {
-    weatherUpdateBtn?.addEventListener('click', handleUpdateClick);
-
     weatherSelectTrigger?.addEventListener('click', (e) => {
       e.stopPropagation();
       setDropdownOpen(!isDropdownOpen);

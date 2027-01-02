@@ -106,13 +106,15 @@
   };
 
   const sortUnvisitedFirst = (list) =>
-    [...list].sort((a, b) => Number(Boolean(App.state.visited[a.id])) - Number(Boolean(App.state.visited[b.id])));
+    [...list].sort(
+      (a, b) => Number(Boolean(App.state.places.visited[a.id])) - Number(Boolean(App.state.places.visited[b.id]))
+    );
 
   const buildPlaceCardHtml = (item, customType) => {
-    const isFav = Boolean(App.state.favorites[item.id]);
-    const isVisited = Boolean(App.state.visited[item.id]);
+    const isFav = Boolean(App.state.places.favorites[item.id]);
+    const isVisited = Boolean(App.state.places.visited[item.id]);
     const isExpanded = Boolean(expandedPlaceCards[item.id]);
-    const isWaze = App.state.navApp === 'waze';
+    const isWaze = App.state.preferences.navApp === 'waze';
 
     const cardClasses = [
       'place-card',
@@ -174,9 +176,6 @@
         </div>
         <div class="place-submeta">
           <span class="dist-pill">${item.distance}</span>
-          <button type="button" class="details-toggle-btn${isExpanded ? ' is-open' : ''}" data-toggle-details="${item.id}" aria-expanded="${isExpanded}">
-            ${isExpanded ? 'Ascunde' : 'Detalii'} ${App.ico('chevron-down', 'ico-xs')}
-          </button>
         </div>
         <div class="place-details-panel"${isExpanded ? '' : ' style="display:none;"'}>
           <div class="dir-text">${App.ico('compass', 'ico-xs')} ${item.direction}</div>
@@ -184,6 +183,9 @@
           <div class="place-info-bar">${item.meta}</div>
           ${weatherSlotHtml}
         </div>
+        <button type="button" class="details-toggle-btn${isExpanded ? ' is-open' : ''}" data-toggle-details="${item.id}" aria-expanded="${isExpanded}">
+          ${isExpanded ? 'Ascunde' : 'Detalii'} ${App.ico('chevron-down', 'ico-xs')}
+        </button>
         <div class="btn-row">
           ${navRowHtml}
         </div>
@@ -194,17 +196,17 @@
   const renderPlaces = () => {
     if (!placesListEl) return;
 
-    const customItems = App.state.customPlaces.map(mapCustomPlaceToItem);
+    const customItems = App.state.places.customPlaces.map(mapCustomPlaceToItem);
     const allPlaces = [...App.DATA.places, ...customItems];
-    const filter = App.state.placesFilter || 'all';
+    const filter = App.state.places.filter || 'all';
 
     const counts = {
       all: allPlaces.length,
       nearby: allPlaces.filter((p) => p.category === 'nearby').length,
       home: allPlaces.filter((p) => p.category === 'home').length,
       added: customItems.length,
-      fav: allPlaces.filter((p) => Boolean(App.state.favorites[p.id])).length,
-      visited: allPlaces.filter((p) => Boolean(App.state.visited[p.id])).length
+      fav: allPlaces.filter((p) => Boolean(App.state.places.favorites[p.id])).length,
+      visited: allPlaces.filter((p) => Boolean(App.state.places.visited[p.id])).length
     };
 
     document.querySelectorAll('#placesFilterBar .seg-btn').forEach((btn) => {
@@ -220,8 +222,8 @@
         if (filter === 'nearby') return p.category === 'nearby';
         if (filter === 'home') return p.category === 'home';
         if (filter === 'added') return Boolean(p.isCustom);
-        if (filter === 'fav') return Boolean(App.state.favorites[p.id]);
-        if (filter === 'visited') return Boolean(App.state.visited[p.id]);
+        if (filter === 'fav') return Boolean(App.state.places.favorites[p.id]);
+        if (filter === 'visited') return Boolean(App.state.places.visited[p.id]);
         return true;
       })
     );
@@ -238,8 +240,8 @@
   const renderRestaurants = () => {
     if (!restaurantsListEl) return;
 
-    const tab = App.state.foodTab === 'added' ? 'added' : 'recommended';
-    const customFoods = App.state.customRestaurants.map(mapCustomFoodToItem);
+    const tab = App.state.places.foodTab === 'added' ? 'added' : 'recommended';
+    const customFoods = App.state.places.customRestaurants.map(mapCustomFoodToItem);
 
     document.querySelectorAll('#foodTabControl .seg-btn').forEach((btn) => {
       const key = btn.dataset.foodTab;
@@ -264,7 +266,7 @@
   const findPlaceWithCoords = (placeId) => {
     const fromGuide = (App.DATA.places ?? []).find((p) => p.id === placeId);
     if (fromGuide) return fromGuide;
-    const fromCustom = (App.state.customPlaces ?? []).find((p) => p.id === placeId);
+    const fromCustom = (App.state.places.customPlaces ?? []).find((p) => p.id === placeId);
     return fromCustom && typeof fromCustom.lat === 'number' && typeof fromCustom.lng === 'number'
       ? fromCustom
       : null;
@@ -309,20 +311,20 @@
     const delBtn = e.target.closest('[data-delete-custom]');
     if (delBtn) {
       const { deleteCustom: kind, id: delId } = delBtn.dataset;
-      delete App.state.favorites[delId];
-      delete App.state.visited[delId];
+      delete App.state.places.favorites[delId];
+      delete App.state.places.visited[delId];
       delete expandedPlaceCards[delId];
 
       if (kind === 'place') {
-        App.state.customPlaces = App.state.customPlaces.filter((p) => p.id !== delId);
-        delete App.state.weatherCache[delId];
-        if (App.state.weatherLocation === delId) App.state.weatherLocation = 'gemenea';
+        App.state.places.customPlaces = App.state.places.customPlaces.filter((p) => p.id !== delId);
+        delete App.state.weather.cache[delId];
+        if (App.state.weather.selectedLocation === delId) App.state.weather.selectedLocation = 'gemenea';
         App.saveState();
         renderPlaces();
         App.renderWeather?.();
         App.showToast('Locație ștearsă');
       } else if (kind === 'food') {
-        App.state.customRestaurants = App.state.customRestaurants.filter((f) => f.id !== delId);
+        App.state.places.customRestaurants = App.state.places.customRestaurants.filter((f) => f.id !== delId);
         App.saveState();
         renderRestaurants();
         App.showToast('Loc de mâncat șters');
@@ -335,13 +337,13 @@
 
     const { action, id } = toggleBtn.dataset;
     if (action === 'fav') {
-      App.state.favorites[id] = !App.state.favorites[id];
+      App.state.places.favorites[id] = !App.state.places.favorites[id];
       App.saveState();
-      App.showToast(App.state.favorites[id] ? 'Salvat la favorite' : 'Scos din favorite');
+      App.showToast(App.state.places.favorites[id] ? 'Salvat la favorite' : 'Scos din favorite');
     } else if (action === 'visited') {
-      App.state.visited[id] = !App.state.visited[id];
+      App.state.places.visited[id] = !App.state.places.visited[id];
       App.saveState();
-      App.showToast(App.state.visited[id] ? 'Marcat vizitat (mutat la final)' : 'Demarcat ca vizitat');
+      App.showToast(App.state.places.visited[id] ? 'Marcat vizitat (mutat la final)' : 'Demarcat ca vizitat');
     }
 
     renderPlaces();
@@ -350,7 +352,7 @@
 
   const setExploreTab = (subTab) => {
     const resolved = subTab === 'food' ? 'food' : 'places';
-    App.state.exploreTab = resolved;
+    App.state.navigation.exploreTab = resolved;
 
     if (explorePlacesPane) explorePlacesPane.style.display = resolved === 'places' ? 'block' : 'none';
     if (exploreFoodPane) exploreFoodPane.style.display = resolved === 'food' ? 'block' : 'none';
@@ -372,7 +374,7 @@
 
     document.querySelectorAll('#placesFilterBar .seg-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        App.state.placesFilter = btn.dataset.filter;
+        App.state.places.filter = btn.dataset.filter;
         App.saveState();
         renderPlaces();
       });
@@ -380,7 +382,7 @@
 
     document.querySelectorAll('#foodTabControl .seg-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        App.state.foodTab = btn.dataset.foodTab;
+        App.state.places.foodTab = btn.dataset.foodTab;
         App.saveState();
         renderRestaurants();
       });
@@ -430,7 +432,7 @@
         newPlace.lng = coords.lng;
       }
 
-      App.state.customPlaces.unshift(newPlace);
+      App.state.places.customPlaces.unshift(newPlace);
       if (nameEl) nameEl.value = '';
       if (locEl) locEl.value = '';
       if (noteEl) noteEl.value = '';
@@ -479,12 +481,12 @@
         newFood.lng = coords.lng;
       }
 
-      App.state.customRestaurants.unshift(newFood);
+      App.state.places.customRestaurants.unshift(newFood);
       if (nameEl) nameEl.value = '';
       if (locEl) locEl.value = '';
       if (noteEl) noteEl.value = '';
       addFoodForm.style.display = 'none';
-      App.state.foodTab = 'added';
+      App.state.places.foodTab = 'added';
       App.saveState();
       renderRestaurants();
       App.showToast('Adăugat la Mâncare → Adăugate');
@@ -492,7 +494,7 @@
 
     document.addEventListener('click', handleCardDelegatedClicks);
 
-    setExploreTab(App.state.exploreTab);
+    setExploreTab(App.state.navigation.exploreTab);
     renderPlaces();
     renderRestaurants();
   };

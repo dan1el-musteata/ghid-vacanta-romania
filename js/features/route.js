@@ -46,7 +46,7 @@
   };
 
   const renderDirectionView = () => {
-    const isOutbound = App.state.tripDirection !== 'return';
+    const isOutbound = App.state.route.direction !== 'return';
     document.querySelectorAll('#directionControl .seg-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.dir === (isOutbound ? 'outbound' : 'return'));
     });
@@ -64,7 +64,7 @@
 
     borderSelectorEl.innerHTML = `<div class="border-grid">${BORDER_KEYS.map((key) => {
       const b = App.DATA.borders[key];
-      const selected = App.state.selectedBorder === key;
+      const selected = App.state.route.border === key;
       return `
         <button type="button" class="border-pill-card${selected ? ' selected' : ''}" data-border="${key}">
           <span class="border-pill-name">${selected ? App.ico('check', 'ico-xs') : ''}${b.shortName}</span>
@@ -77,8 +77,8 @@
       `;
     }).join('')}</div>`;
 
-    const active = App.DATA.borders[App.state.selectedBorder] ?? App.DATA.borders.sculeni;
-    const isWaze = App.state.navApp === 'waze';
+    const active = App.DATA.borders[App.state.route.border] ?? App.DATA.borders.sculeni;
+    const isWaze = App.state.preferences.navApp === 'waze';
 
     const primaryBtnHref = App.getNavLink(active.mapsUrl, App.DATA.accommodation.wazeUrl);
     const primaryBtnHtml = App.getNavHtml(
@@ -119,11 +119,11 @@
 
     borderSelectorEl.querySelectorAll('.border-pill-card').forEach((card) => {
       card.addEventListener('click', () => {
-        App.state.selectedBorder = card.dataset.border;
+        App.state.route.border = card.dataset.border;
         App.saveState();
         renderBorderSection();
         App.updateHeroAndAccommodationLinks?.();
-        App.showToast(`Vamă selectată: ${App.DATA.borders[App.state.selectedBorder].name}`);
+        App.showToast(`Vamă selectată: ${App.DATA.borders[App.state.route.border].name}`);
       });
     });
   };
@@ -131,7 +131,7 @@
   const initRoute = () => {
     document.querySelectorAll('#directionControl .seg-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        App.state.tripDirection = btn.dataset.dir;
+        App.state.route.direction = btn.dataset.dir;
         App.saveState();
         renderDirectionView();
       });

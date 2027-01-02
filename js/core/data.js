@@ -686,6 +686,18 @@ window.GUIDE_DATA = {
 
   changelog: [
     {
+      version: '5.8',
+      date: '2 ian. 2027',
+      title: 'Partajare AirDrop, filtrare mai clară & detalii mai curate',
+      items: [
+        'Partajare cheltuieli între telefoane prin AirDrop (Trimite / Importă) cu combinare automată, fără duplicate.',
+        'Filtrare rapidă a cheltuielilor din listă derulantă, sume cu spațiu între mii și badge-uri verzi.',
+        'Vremea în tabul Util se actualizează automat când alegi o locație din listă; zăpada afișată curat doar în mm.',
+        'Butonul „Detalii” pe toată lățimea cardurilor de locații și filtre mai ușor de apăsat.',
+        'Pagină nouă „Noutăți & Actualizări” accesibilă din Util → Setări.'
+      ]
+    },
+    {
       version: '5.7',
       date: '31 dec. 2026',
       title: 'Vreme live, Cheltuieli & Parcare',

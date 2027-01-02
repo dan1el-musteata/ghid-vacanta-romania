@@ -447,7 +447,11 @@
               placeholder="Descriere"
             />
 
+            <div class="exp-form-divider" aria-hidden="true"></div>
+
             <div class="exp-cat-grid" id="expCategoryControl" role="group" aria-label="Categorie cheltuială"></div>
+
+            <div class="exp-form-divider" aria-hidden="true"></div>
 
             <button type="submit" class="btn btn-primary btn-sm btn-full">
               <svg class="ico ico-sm"><use href="#ico-plus"/></svg> Adaugă cheltuială
@@ -460,10 +464,31 @@
           <span class="section-meta" id="expHistoryMeta">MDL</span>
         </div>
 
-        <div class="exp-filter-bar" id="expFilterBar" style="display:none; margin-top:0; margin-bottom:10px;"></div>
+        <div class="custom-select exp-filter-select" id="expFilterSelect" style="display:none;">
+          <button type="button" class="cs-trigger" id="expFilterTrigger" aria-haspopup="listbox" aria-expanded="false">
+            <span class="cs-trigger-main" id="expFilterLabel"></span>
+            <span class="cs-trigger-right">
+              <span class="cs-temp" id="expFilterTotal">0 MDL</span>
+              <span class="cs-arrow" aria-hidden="true">
+                <svg class="ico ico-sm"><use href="#ico-chevron-down"/></svg>
+              </span>
+            </span>
+          </button>
+          <div class="cs-menu" id="expFilterMenu" role="listbox" aria-label="Filtrează cheltuieli pe categorie"></div>
+        </div>
 
         <div class="card" style="padding:8px;">
           <div id="expensesList"></div>
+        </div>
+
+        <div class="btn-row" style="margin-top:0; margin-bottom:8px;">
+          <button type="button" class="btn btn-soft btn-sm" id="exportExpensesBtn">
+            <svg class="ico ico-sm"><use href="#ico-share"/></svg> Trimite (AirDrop)
+          </button>
+          <button type="button" class="btn btn-soft btn-sm" id="importExpensesBtn">
+            <svg class="ico ico-sm"><use href="#ico-download"/></svg> Importă
+          </button>
+          <input type="file" id="importExpensesInput" accept=".json,application/json" style="display:none;" />
         </div>
 
         <div id="clearExpensesWrap" style="display:none; margin-top:4px;">
@@ -612,9 +637,6 @@
             <span class="weather-updated" id="weatherLastUpdated">
               <svg class="ico ico-xs"><use href="#ico-clock"/></svg> Neactualizat încă
             </span>
-            <button type="button" class="btn btn-primary btn-sm btn-full" id="weatherUpdateBtn">
-              <svg class="ico ico-sm"><use href="#ico-rotate-ccw"/></svg> Actualizează Gemenea
-            </button>
           </div>
         </div>
 
@@ -802,7 +824,7 @@
                 </span>
               </span>
               <span class="cl-link-right">
-                <span class="cl-ver-chip" id="changelogBtnVersion">v5.7</span>
+                <span class="cl-ver-chip" id="changelogBtnVersion">v5.8</span>
                 <svg class="ico ico-xs cl-link-arrow"><use href="#ico-chevron-down"/></svg>
               </span>
             </button>
@@ -826,7 +848,7 @@
           <button type="button" class="btn btn-soft btn-xs" data-jump-tab="tools">
             <svg class="ico ico-xs cl-back-ico"><use href="#ico-chevron-down"/></svg> Înapoi la Util
           </button>
-          <span class="cl-ver-chip" id="changelogPageVersion">v5.7</span>
+          <span class="cl-ver-chip" id="changelogPageVersion">v5.8</span>
         </div>
 
         <div class="section-head" style="margin-top:10px;">

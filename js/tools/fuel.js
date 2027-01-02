@@ -42,7 +42,7 @@
     const dist = parseFloat(fuelDistanceEl.value);
     const cons = parseFloat(fuelConsumptionEl.value);
     const price = parseFloat(fuelPriceEl.value);
-    const curr = App.state.fuelCurrency === 'RON' ? 'RON' : 'MDL';
+    const curr = App.state.fuel.currency === 'RON' ? 'RON' : 'MDL';
 
     if (fuelPriceLabel) fuelPriceLabel.textContent = `Preț carburant (${curr} / L)`;
     if (fuelResCostLabel) fuelResCostLabel.textContent = `Cost estimat (${curr})`;
@@ -81,9 +81,9 @@
 
   const syncFuelInputs = () => {
     if (!fuelDistanceEl || !fuelConsumptionEl || !fuelPriceEl) return;
-    fuelDistanceEl.value = App.state.fuelDistance ?? DEFAULT_FUEL.distance;
-    fuelConsumptionEl.value = App.state.fuelConsumption ?? DEFAULT_FUEL.consumption;
-    fuelPriceEl.value = App.state.fuelPrice ?? DEFAULT_FUEL.priceMdl;
+    fuelDistanceEl.value = App.state.fuel.distance ?? DEFAULT_FUEL.distance;
+    fuelConsumptionEl.value = App.state.fuel.consumption ?? DEFAULT_FUEL.consumption;
+    fuelPriceEl.value = App.state.fuel.price ?? DEFAULT_FUEL.priceMdl;
     updateFuelCalculator();
   };
 
@@ -94,19 +94,19 @@
     syncFuelInputs();
 
     fuelDistanceEl.addEventListener('input', () => {
-      App.state.fuelDistance = fuelDistanceEl.value;
+      App.state.fuel.distance = fuelDistanceEl.value;
       App.saveState();
       updateFuelCalculator();
     });
 
     fuelConsumptionEl.addEventListener('input', () => {
-      App.state.fuelConsumption = fuelConsumptionEl.value;
+      App.state.fuel.consumption = fuelConsumptionEl.value;
       App.saveState();
       updateFuelCalculator();
     });
 
     fuelPriceEl.addEventListener('input', () => {
-      App.state.fuelPrice = fuelPriceEl.value;
+      App.state.fuel.price = fuelPriceEl.value;
       App.saveState();
       updateFuelCalculator();
     });
@@ -114,16 +114,16 @@
     document.querySelectorAll('#fuelCurrencyControl .seg-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         const nextCurr = btn.dataset.fcurr;
-        if (nextCurr === App.state.fuelCurrency) return;
+        if (nextCurr === App.state.fuel.currency) return;
 
-        const rate = parseFloat(App.state.exchangeRate) || DEFAULT_FUEL.rate;
+        const rate = parseFloat(App.state.currency.ronToMdl) || DEFAULT_FUEL.rate;
         const curPrice = parseFloat(fuelPriceEl.value);
         if (!Number.isNaN(curPrice) && curPrice > 0) {
           const converted = nextCurr === 'MDL' ? curPrice * rate : curPrice / rate;
           fuelPriceEl.value = converted.toFixed(2);
-          App.state.fuelPrice = fuelPriceEl.value;
+          App.state.fuel.price = fuelPriceEl.value;
         }
-        App.state.fuelCurrency = nextCurr;
+        App.state.fuel.currency = nextCurr;
         App.saveState();
         updateFuelCalculator();
         App.showToast(`Preț carburant în ${nextCurr} / L`);

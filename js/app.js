@@ -20,7 +20,7 @@
     App.initWeather();
     App.initSettings();
     App.initPwa();
-    App.setActiveTab(App.state.activeTab, true);
+    App.setActiveTab(App.state.navigation.activeTab, true);
   };
 
   bootstrap();

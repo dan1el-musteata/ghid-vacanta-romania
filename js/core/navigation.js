@@ -29,7 +29,7 @@
 
     const resolvedTab = TAB_SUBTITLES[targetTab] ? targetTab : 'plan';
     if (!NON_PERSISTED_TABS.has(resolvedTab)) {
-      App.state.activeTab = resolvedTab;
+      App.state.navigation.activeTab = resolvedTab;
       App.saveState();
     }
 
@@ -64,11 +64,11 @@
 
       const { jumpTab, jumpDir, jumpFilter } = jumpBtn.dataset;
       if (jumpDir) {
-        App.state.tripDirection = jumpDir;
+        App.state.route.direction = jumpDir;
         App.renderDirectionView?.();
       }
       if (jumpFilter) {
-        App.state.placesFilter = jumpFilter;
+        App.state.places.filter = jumpFilter;
         App.setExploreTab?.('places');
         App.renderPlaces?.();
       }

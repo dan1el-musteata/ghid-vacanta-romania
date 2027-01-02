@@ -59,7 +59,7 @@
   };
 
   const clearParkedCar = () => {
-    App.state.parkedCar = null;
+    App.state.parking.saved = null;
     if (parkingNoteInput) parkingNoteInput.value = '';
     App.saveState();
     renderParking();
@@ -101,7 +101,7 @@
   };
 
   const renderParking = () => {
-    const parked = App.state.parkedCar;
+    const parked = App.state.parking.saved;
     const hasCoords = Boolean(
       parked && typeof parked.lat === 'number' && typeof parked.lng === 'number'
     );
@@ -157,8 +157,8 @@
 
     if (!navigator.geolocation) {
       if (pendingNote) {
-        App.state.parkedCar = {
-          ...(App.state.parkedCar ?? {}),
+        App.state.parking.saved = {
+          ...(App.state.parking.saved ?? {}),
           note: pendingNote,
           savedAt: new Date().toISOString()
         };
@@ -178,7 +178,7 @@
       (pos) => {
         isLocating = false;
         const note = parkingNoteInput?.value.trim() || pendingNote;
-        App.state.parkedCar = {
+        App.state.parking.saved = {
           lat: Number(pos.coords.latitude.toFixed(6)),
           lng: Number(pos.coords.longitude.toFixed(6)),
           accuracy: Number.isFinite(pos.coords.accuracy) ? Math.round(pos.coords.accuracy) : null,
@@ -193,8 +193,8 @@
         isLocating = false;
         const note = parkingNoteInput?.value.trim() || pendingNote;
         if (note) {
-          App.state.parkedCar = {
-            ...(App.state.parkedCar ?? {}),
+          App.state.parking.saved = {
+            ...(App.state.parking.saved ?? {}),
             note,
             savedAt: new Date().toISOString()
           };

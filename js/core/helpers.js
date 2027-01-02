@@ -38,10 +38,10 @@
   };
 
   const getNavLink = (googleUrl, wazeUrl) =>
-    App.state.navApp === 'waze' ? wazeUrl : googleUrl;
+    App.state.preferences.navApp === 'waze' ? wazeUrl : googleUrl;
 
   const getNavHtml = (googleHtml, wazeHtml) =>
-    App.state.navApp === 'waze' ? wazeHtml : googleHtml;
+    App.state.preferences.navApp === 'waze' ? wazeHtml : googleHtml;
 
   const formatMoney = (num) => {
     if (Number.isNaN(num) || !Number.isFinite(num)) return '';

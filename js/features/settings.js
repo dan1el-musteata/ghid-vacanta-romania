@@ -58,35 +58,35 @@
     settingDriving?.addEventListener('change', () => App.toggleDrivingMode(settingDriving.checked));
 
     quickThemeBtn?.addEventListener('click', () => {
-      App.state.theme = App.state.theme === 'dark' ? 'light' : 'dark';
+      const prefs = App.state.preferences;
+      prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark';
       App.saveState();
       App.applyPreferences();
-      App.showToast(App.state.theme === 'dark' ? 'Mod noapte activat' : 'Mod zi activat');
+      App.showToast(prefs.theme === 'dark' ? 'Mod noapte activat' : 'Mod zi activat');
     });
 
     settingDark?.addEventListener('change', () => {
-      App.state.theme = settingDark.checked ? 'dark' : 'light';
+      App.state.preferences.theme = settingDark.checked ? 'dark' : 'light';
       App.saveState();
       App.applyPreferences();
     });
 
     settingLargeFont?.addEventListener('change', () => {
-      App.state.fontSize = settingLargeFont.checked ? 'large' : 'normal';
+      App.state.preferences.fontSize = settingLargeFont.checked ? 'large' : 'normal';
       App.saveState();
       App.applyPreferences();
-      App.showToast(App.state.fontSize === 'large' ? 'Text mărit activat' : 'Text normal activat');
+      App.showToast(App.state.preferences.fontSize === 'large' ? 'Text mărit activat' : 'Text normal activat');
     });
 
     document.querySelectorAll('#settingNavApp .seg-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        App.state.navApp = btn.dataset.nav;
+        App.state.preferences.navApp = btn.dataset.nav;
         App.saveState();
         App.applyPreferences();
         App.renderBorderSection?.();
-        App.setExploreTab?.('places');
-      App.renderPlaces?.();
+        App.renderPlaces?.();
         App.renderRestaurants?.();
-        App.showToast(`Navigație implicită: ${App.state.navApp === 'waze' ? 'Waze' : 'Google Maps'}`);
+        App.showToast(`Navigație implicită: ${App.state.preferences.navApp === 'waze' ? 'Waze' : 'Google Maps'}`);
       });
     });
 
